@@ -1,0 +1,893 @@
+{
+  "tool": {
+    "name": "threatscope",
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-12-16T13:16:47.202Z",
+  "target": {
+    "input": "../src",
+    "label": "MiniSettler (this repo)",
+    "kind": "local"
+  },
+  "stats": {
+    "files": 5,
+    "depFilesResolved": 0,
+    "loc": 629,
+    "contracts": 2,
+    "leafContracts": 1,
+    "libraries": 1,
+    "entryPoints": 3,
+    "parseErrors": [],
+    "unresolvedBases": [],
+    "seconds": 0.218
+  },
+  "scores": {
+    "overall": 95,
+    "grade": "A",
+    "counts": {
+      "High": 0,
+      "Medium": 2,
+      "Low": 2,
+      "Info": 3
+    },
+    "categories": [
+      {
+        "id": "access",
+        "label": "Access control",
+        "penalty": 2.6,
+        "cap": 30,
+        "score": 91
+      },
+      {
+        "id": "external",
+        "label": "External calls & reentrancy",
+        "penalty": 2.6,
+        "cap": 25,
+        "score": 90
+      },
+      {
+        "id": "signature",
+        "label": "Signatures & randomness",
+        "penalty": 0,
+        "cap": 15,
+        "score": 100
+      },
+      {
+        "id": "logic",
+        "label": "Logic & arithmetic",
+        "penalty": 0,
+        "cap": 10,
+        "score": 100
+      },
+      {
+        "id": "centralization",
+        "label": "Centralization",
+        "penalty": 0,
+        "cap": 10,
+        "score": 100
+      },
+      {
+        "id": "hygiene",
+        "label": "Code hygiene",
+        "penalty": 0,
+        "cap": 10,
+        "score": 100
+      }
+    ],
+    "residualThreats": {
+      "Low": 2,
+      "Medium": 1
+    },
+    "sizeFactor": 1,
+    "method": "100 minus per-category penalties. Each finding costs severity weight (High 12, Medium 5, Low 1.5, Info 0) × confidence (High 1, Medium 0.7, Low 0.4); Medium/Low penalties are divided by a size factor √(LOC/3000) (min 1). Each category is capped so one noisy detector cannot dominate. Centralization averages, over contracts with privileged functions, 0.4 per privileged entry point + 1 per value-moving/upgrade power (capped at 10), reduced 40% when a timelock is in scope."
+  },
+  "threat": {
+    "features": {
+      "Accepts ETH": [
+        "MiniSettler"
+      ]
+    },
+    "assets": [
+      {
+        "id": "custody",
+        "name": "Tokens in custody (ERC20/721/1155 held by the contract)",
+        "entryPoints": 2,
+        "byGate": {
+          "caller-scoped": [
+            "MiniSettler.execute"
+          ],
+          "asset-owner": [
+            "MiniSettler.fallback"
+          ]
+        },
+        "exposure": "user-scoped"
+      }
+    ],
+    "actors": [
+      {
+        "name": "Anyone (incl. attacker contracts / MEV searchers)",
+        "trust": "untrusted",
+        "entryPoints": 1,
+        "note": "Can call every permissionless entry point, in any order, atomically with flash-loaned capital."
+      },
+      {
+        "name": "Users acting on their own positions",
+        "trust": "untrusted",
+        "entryPoints": 2,
+        "note": "Gated by msg.sender, ownership or allowance."
+      }
+    ],
+    "boundaries": [
+      {
+        "name": "Token contracts (transfer/approve)",
+        "sites": 3,
+        "examples": [
+          "MiniSettler._basic (MiniSettler.sol:317)",
+          "MiniSettler._settle (MiniSettler.sol:169)",
+          "MiniSettler._uniV3SwapCallback (MiniSettler.sol:258)"
+        ]
+      },
+      {
+        "name": "Arbitrary targets (low-level call)",
+        "sites": 2,
+        "examples": [
+          "MiniSettler._setOperatorAndCall (MiniSettler.sol:276)",
+          "MiniSettler._basic (MiniSettler.sol:319)"
+        ]
+      },
+      {
+        "name": "Other external contracts",
+        "sites": 7,
+        "examples": [
+          "MiniSettler._dispatch (MiniSettler.sol:120)",
+          "MiniSettler._dispatch (MiniSettler.sol:118)",
+          "MiniSettler._dispatch (MiniSettler.sol:140)",
+          "MiniSettler._basic (MiniSettler.sol:312)",
+          "MiniSettler._settle (MiniSettler.sol:165)",
+          "MiniSettler._uniV3SwapCallback (MiniSettler.sol:253)"
+        ]
+      }
+    ],
+    "threats": [
+      {
+        "stride": "Tampering",
+        "title": "Re-entrant callback observes or mutates stale state",
+        "actor": "Malicious token / receiver contract",
+        "asset": "Ledger and custody",
+        "vector": "An external call (token hook, receiver check, ETH send) re-enters before state is final; read-only reentrancy can also mislead integrators reading views.",
+        "mitigations": [
+          "CEI ordering on most paths"
+        ],
+        "residual": "Low",
+        "related": [
+          "TS-003"
+        ]
+      },
+      {
+        "stride": "Tampering",
+        "title": "Confused deputy via arbitrary call / delegatecall",
+        "actor": "Caller of execute-style functions",
+        "asset": "Custody, approvals granted to the contract",
+        "vector": "Caller-chosen target + calldata executes with this contract's identity (and storage for delegatecall).",
+        "mitigations": [
+          "gating on the reaching entry points (see findings for each gate)"
+        ],
+        "residual": "Medium",
+        "related": [
+          "TS-001",
+          "TS-004"
+        ]
+      },
+      {
+        "stride": "Information disclosure",
+        "title": "Public mempool exposes pending actions (MEV)",
+        "actor": "Searchers / validators",
+        "asset": "User value in flight",
+        "vector": "Pending deposits, swaps and liquidations are visible and can be sandwiched or back-run.",
+        "mitigations": [
+          "slippage / min-out parameters where provided"
+        ],
+        "residual": "Low",
+        "related": []
+      }
+    ],
+    "overview": [
+      {
+        "name": "MiniSettler",
+        "file": "MiniSettler.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 3,
+        "views": 0,
+        "gates": {
+          "permissionless": 1,
+          "caller-scoped": 1,
+          "asset-owner": 1
+        }
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "TS-001",
+      "entryPoints": [
+        "MiniSettler.execute"
+      ],
+      "contexts": [
+        "MiniSettler"
+      ],
+      "detector": "arbitrary-call",
+      "category": "access",
+      "title": "Low-level call to a caller-supplied target",
+      "severity": "Medium",
+      "confidence": "Low",
+      "contract": "MiniSettler",
+      "function": "_setOperatorAndCall",
+      "line": 276,
+      "location": "MiniSettler.sol:276",
+      "gateNote": "caller-scoped",
+      "description": "`target.call(...)` uses a target derived from a parameter. Reached from `execute` with gate **caller-scoped**. If the contract holds approvals or assets, an arbitrary call can drain them (confused deputy).",
+      "recommendation": "Allow-list targets/selectors, block calls to tokens the contract holds approvals for, or keep this path behind an explicit gate.",
+      "entryGates": {
+        "MiniSettler.execute": "caller-scoped"
+      }
+    },
+    {
+      "id": "TS-002",
+      "entryPoints": [
+        "MiniSettler.receive",
+        "MiniSettler.execute"
+      ],
+      "contexts": [
+        "MiniSettler"
+      ],
+      "detector": "locked-ether",
+      "category": "external",
+      "title": "Contract accepts ETH but has no way to send it out",
+      "severity": "Medium",
+      "confidence": "Low",
+      "contract": "MiniSettler",
+      "function": "receive",
+      "line": 89,
+      "location": "MiniSettler.sol:89",
+      "description": "Payable entry points exist but no path transfers ETH or delegatecalls; ETH sent here may be stuck.",
+      "recommendation": "Add a withdrawal path or drop `payable`."
+    },
+    {
+      "id": "TS-003",
+      "entryPoints": [
+        "MiniSettler.execute"
+      ],
+      "contexts": [
+        "MiniSettler"
+      ],
+      "detector": "reentrancy-cei",
+      "category": "external",
+      "title": "State written after an external call (checks-effects-interactions)",
+      "severity": "Low",
+      "confidence": "Low",
+      "contract": "MiniSettler",
+      "function": "_dispatch",
+      "line": 120,
+      "location": "MiniSettler.sol:120",
+      "description": "`ISignatureTransfer.SignatureTransferDetails(...)` hands control to another contract, and `_expectedCaller` is written afterwards (MiniSettler.sol:272) with no reentrancy guard on `execute`. A malicious callee can re-enter while state is stale.",
+      "recommendation": "Move the state update before the interaction, or add a reentrancy guard. If the callee is trusted (e.g. a known token), document the assumption.",
+      "entryGates": {
+        "MiniSettler.execute": "caller-scoped"
+      }
+    },
+    {
+      "id": "TS-004",
+      "entryPoints": [
+        "MiniSettler.execute"
+      ],
+      "contexts": [
+        "MiniSettler"
+      ],
+      "detector": "arbitrary-call",
+      "category": "access",
+      "title": "Low-level call to a caller-supplied target (deny-list check present)",
+      "severity": "Low",
+      "confidence": "Low",
+      "contract": "MiniSettler",
+      "function": "_basic",
+      "line": 319,
+      "location": "MiniSettler.sol:319",
+      "gateNote": "caller-scoped",
+      "description": "`target.call(...)` uses a target derived from a parameter. Reached from `execute` with gate **caller-scoped**. If the contract holds approvals or assets, an arbitrary call can drain them (confused deputy).",
+      "recommendation": "Allow-list targets/selectors, block calls to tokens the contract holds approvals for, or keep this path behind an explicit gate.",
+      "entryGates": {
+        "MiniSettler.execute": "caller-scoped"
+      }
+    },
+    {
+      "id": "TS-005",
+      "entryPoints": [],
+      "contexts": [],
+      "detector": "floating-pragma",
+      "category": "hygiene",
+      "title": "Floating pragma in 5 files",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "-",
+      "function": "-",
+      "line": 1,
+      "location": "IMiniSettlerActions.sol:1",
+      "description": "e.g. `pragma solidity ^0.8.28`. Fine for reusable libraries; deployable contracts should pin the audited compiler.",
+      "recommendation": "Pin the compiler for deployments."
+    },
+    {
+      "id": "TS-006",
+      "entryPoints": [],
+      "contexts": [
+        "MulDiv"
+      ],
+      "detector": "inline-assembly",
+      "category": "hygiene",
+      "title": "Inline assembly in 11 functions",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "MulDiv",
+      "function": "mul512, mulDiv, crtHigh, sub512, lowestBit, shiftDown512",
+      "line": 33,
+      "location": "math/MulDiv.sol:33",
+      "description": "Assembly bypasses Solidity's safety checks (memory safety, overflow, types). Each block needs manual review against the invariants it assumes.",
+      "recommendation": "Annotate memory-safe blocks, document invariants, and cover them with differential fuzzing against a Solidity reference."
+    },
+    {
+      "id": "TS-007",
+      "entryPoints": [],
+      "contexts": [
+        "MiniSettler"
+      ],
+      "detector": "inline-assembly",
+      "category": "hygiene",
+      "title": "Inline assembly in 5 functions",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "MiniSettler",
+      "function": "_setOperatorAndCall, _basic, _firstToken, _lastToken, _hopAt",
+      "line": 268,
+      "location": "MiniSettler.sol:268",
+      "description": "Assembly bypasses Solidity's safety checks (memory safety, overflow, types). Each block needs manual review against the invariants it assumes.",
+      "recommendation": "Annotate memory-safe blocks, document invariants, and cover them with differential fuzzing against a Solidity reference."
+    }
+  ],
+  "graphs": [
+    {
+      "contract": "MiniSettler",
+      "file": "MiniSettler.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "MiniSettler.receive()",
+          "kind": "entry",
+          "gate": "permissionless",
+          "roles": [],
+          "evidence": [],
+          "payable": true,
+          "guard": false,
+          "label": "receive",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 89,
+          "visibility": "external",
+          "mutability": "payable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler.execute(Slippage,bytes[])",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": true,
+          "guard": false,
+          "label": "execute",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 96,
+          "visibility": "external",
+          "mutability": "payable",
+          "modifiers": [
+            "takerSubmitted"
+          ],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler.fallback(bytes)",
+          "kind": "entry",
+          "gate": "asset-owner",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "fallback",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 291,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_expectedCaller",
+            "_expectedSelector"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._dispatch(uint256,bytes)",
+          "kind": "internal",
+          "label": "_dispatch",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 108,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 1,
+          "findings": [
+            {
+              "id": "TS-003",
+              "severity": "Low"
+            }
+          ]
+        },
+        {
+          "id": "MiniSettler._settle(Slippage)",
+          "kind": "internal",
+          "label": "_settle",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 159,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 2,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._uniV3SwapCallback(int256,int256,bytes)",
+          "kind": "internal",
+          "label": "_uniV3SwapCallback",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 240,
+          "visibility": "private",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 1,
+          "findings": []
+        },
+        {
+          "id": "sink:external:ISignatureTransfer.SignatureTransferDetails",
+          "kind": "sink",
+          "sink": "external",
+          "label": "ISignatureTransfer.SignatureTransferDetails()",
+          "value": false,
+          "fromParam": false,
+          "file": "MiniSettler.sol",
+          "line": 120,
+          "findings": []
+        },
+        {
+          "id": "sink:external:PERMIT2.permitTransferFrom",
+          "kind": "sink",
+          "sink": "external",
+          "label": "PERMIT2.permitTransferFrom()",
+          "value": false,
+          "fromParam": false,
+          "file": "MiniSettler.sol",
+          "line": 118,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._firstToken(bytes)",
+          "kind": "internal",
+          "label": "_firstToken",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 339,
+          "visibility": "private",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": true,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._uniV3Swap(address,bytes,uint256,bytes,uint256)",
+          "kind": "internal",
+          "label": "_uniV3Swap",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 179,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "sink:external:IERC20(tokenIn).balanceOf",
+          "kind": "sink",
+          "sink": "external",
+          "label": "IERC20(tokenIn).balanceOf()",
+          "value": false,
+          "fromParam": false,
+          "file": "MiniSettler.sol",
+          "line": 140,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._proportion(uint256,uint256)",
+          "kind": "internal",
+          "label": "_proportion",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 335,
+          "visibility": "private",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._selfPayment(address)",
+          "kind": "internal",
+          "label": "_selfPayment",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 228,
+          "visibility": "private",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._basic(IERC20,uint256,address,uint256,bytes)",
+          "kind": "internal",
+          "label": "_basic",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 306,
+          "visibility": "private",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": true,
+          "implemented": true,
+          "external": 1,
+          "findings": [
+            {
+              "id": "TS-004",
+              "severity": "Low"
+            }
+          ]
+        },
+        {
+          "id": "sink:external:slippage.buyToken.balanceOf",
+          "kind": "sink",
+          "sink": "external",
+          "label": "slippage.buyToken.balanceOf()",
+          "value": false,
+          "fromParam": true,
+          "file": "MiniSettler.sol",
+          "line": 165,
+          "findings": []
+        },
+        {
+          "id": "sink:token:slippage.buyToken.safeTransfer",
+          "kind": "sink",
+          "sink": "token",
+          "label": "slippage.buyToken.safeTransfer()",
+          "value": false,
+          "fromParam": true,
+          "file": "MiniSettler.sol",
+          "line": 169,
+          "findings": []
+        },
+        {
+          "id": "sink:token:IERC20(token).safeTransfer",
+          "kind": "sink",
+          "sink": "token",
+          "label": "IERC20(token).safeTransfer()",
+          "value": false,
+          "fromParam": false,
+          "file": "MiniSettler.sol",
+          "line": 258,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._hopAt(bytes,uint256)",
+          "kind": "internal",
+          "label": "_hopAt",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 352,
+          "visibility": "private",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": true,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._uniV3Pool(address,address,uint24)",
+          "kind": "internal",
+          "label": "_uniV3Pool",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 234,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "MiniSettler._setOperatorAndCall(address,bytes,bytes4)",
+          "kind": "internal",
+          "label": "_setOperatorAndCall",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 268,
+          "visibility": "private",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_expectedCaller",
+            "_expectedSelector"
+          ],
+          "emits": [],
+          "assembly": true,
+          "implemented": true,
+          "external": 1,
+          "findings": [
+            {
+              "id": "TS-001",
+              "severity": "Medium"
+            }
+          ]
+        },
+        {
+          "id": "MiniSettler._lastToken(bytes)",
+          "kind": "internal",
+          "label": "_lastToken",
+          "contract": "MiniSettler",
+          "file": "MiniSettler.sol",
+          "line": 346,
+          "visibility": "private",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": true,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "sink:external:sellToken.balanceOf",
+          "kind": "sink",
+          "sink": "external",
+          "label": "sellToken.balanceOf()",
+          "value": false,
+          "fromParam": true,
+          "file": "MiniSettler.sol",
+          "line": 312,
+          "findings": []
+        },
+        {
+          "id": "sink:token:sellToken.forceApprove",
+          "kind": "sink",
+          "sink": "token",
+          "label": "sellToken.forceApprove()",
+          "value": false,
+          "fromParam": true,
+          "file": "MiniSettler.sol",
+          "line": 317,
+          "findings": []
+        },
+        {
+          "id": "sink:call:target.call",
+          "kind": "sink",
+          "sink": "call",
+          "label": "target.call()",
+          "value": false,
+          "fromParam": true,
+          "file": "MiniSettler.sol",
+          "line": 319,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "MiniSettler.execute(Slippage,bytes[])",
+          "to": "MiniSettler._dispatch(uint256,bytes)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler.execute(Slippage,bytes[])",
+          "to": "MiniSettler._settle(Slippage)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler.fallback(bytes)",
+          "to": "MiniSettler._uniV3SwapCallback(int256,int256,bytes)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._dispatch(uint256,bytes)",
+          "to": "sink:external:ISignatureTransfer.SignatureTransferDetails",
+          "kind": "external"
+        },
+        {
+          "from": "MiniSettler._dispatch(uint256,bytes)",
+          "to": "sink:external:PERMIT2.permitTransferFrom",
+          "kind": "external"
+        },
+        {
+          "from": "MiniSettler._dispatch(uint256,bytes)",
+          "to": "MiniSettler._firstToken(bytes)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._dispatch(uint256,bytes)",
+          "to": "MiniSettler._uniV3Swap(address,bytes,uint256,bytes,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._dispatch(uint256,bytes)",
+          "to": "sink:external:IERC20(tokenIn).balanceOf",
+          "kind": "external"
+        },
+        {
+          "from": "MiniSettler._dispatch(uint256,bytes)",
+          "to": "MiniSettler._proportion(uint256,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._dispatch(uint256,bytes)",
+          "to": "MiniSettler._selfPayment(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._dispatch(uint256,bytes)",
+          "to": "MiniSettler._basic(IERC20,uint256,address,uint256,bytes)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._settle(Slippage)",
+          "to": "sink:external:slippage.buyToken.balanceOf",
+          "kind": "external"
+        },
+        {
+          "from": "MiniSettler._settle(Slippage)",
+          "to": "sink:token:slippage.buyToken.safeTransfer",
+          "kind": "token"
+        },
+        {
+          "from": "MiniSettler._uniV3SwapCallback(int256,int256,bytes)",
+          "to": "sink:external:ISignatureTransfer.SignatureTransferDetails",
+          "kind": "external"
+        },
+        {
+          "from": "MiniSettler._uniV3SwapCallback(int256,int256,bytes)",
+          "to": "sink:external:PERMIT2.permitTransferFrom",
+          "kind": "external"
+        },
+        {
+          "from": "MiniSettler._uniV3SwapCallback(int256,int256,bytes)",
+          "to": "sink:token:IERC20(token).safeTransfer",
+          "kind": "token"
+        },
+        {
+          "from": "MiniSettler._uniV3Swap(address,bytes,uint256,bytes,uint256)",
+          "to": "MiniSettler._hopAt(bytes,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._uniV3Swap(address,bytes,uint256,bytes,uint256)",
+          "to": "MiniSettler._uniV3Pool(address,address,uint24)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._uniV3Swap(address,bytes,uint256,bytes,uint256)",
+          "to": "MiniSettler._setOperatorAndCall(address,bytes,bytes4)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._uniV3Swap(address,bytes,uint256,bytes,uint256)",
+          "to": "MiniSettler._selfPayment(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._uniV3Swap(address,bytes,uint256,bytes,uint256)",
+          "to": "MiniSettler._lastToken(bytes)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._basic(IERC20,uint256,address,uint256,bytes)",
+          "to": "sink:external:sellToken.balanceOf",
+          "kind": "external"
+        },
+        {
+          "from": "MiniSettler._basic(IERC20,uint256,address,uint256,bytes)",
+          "to": "MiniSettler._proportion(uint256,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "MiniSettler._basic(IERC20,uint256,address,uint256,bytes)",
+          "to": "sink:token:sellToken.forceApprove",
+          "kind": "token"
+        },
+        {
+          "from": "MiniSettler._basic(IERC20,uint256,address,uint256,bytes)",
+          "to": "sink:call:target.call",
+          "kind": "call"
+        },
+        {
+          "from": "MiniSettler._setOperatorAndCall(address,bytes,bytes4)",
+          "to": "sink:call:target.call",
+          "kind": "call"
+        }
+      ]
+    }
+  ],
+  "ai": null
+}

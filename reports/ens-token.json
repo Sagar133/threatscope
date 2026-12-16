@@ -1,0 +1,1713 @@
+{
+  "tool": {
+    "name": "threatscope",
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-12-16T13:16:46.176Z",
+  "target": {
+    "input": "1:0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72",
+    "label": "ENSToken @ 1:0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72",
+    "kind": "verified",
+    "chainId": 1,
+    "address": "0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72",
+    "source": "sourcify",
+    "contractName": "ENSToken",
+    "compiler": "0.8.7+commit.e28d00a7",
+    "implementation": null,
+    "proxyName": null
+  },
+  "stats": {
+    "files": 2,
+    "depFilesResolved": 14,
+    "loc": 183,
+    "contracts": 2,
+    "leafContracts": 1,
+    "libraries": 1,
+    "entryPoints": 14,
+    "parseErrors": [],
+    "unresolvedBases": [],
+    "seconds": 0.403
+  },
+  "scores": {
+    "overall": 95,
+    "grade": "A",
+    "counts": {
+      "High": 0,
+      "Medium": 0,
+      "Low": 0,
+      "Info": 4
+    },
+    "categories": [
+      {
+        "id": "access",
+        "label": "Access control",
+        "penalty": 0,
+        "cap": 30,
+        "score": 100
+      },
+      {
+        "id": "external",
+        "label": "External calls & reentrancy",
+        "penalty": 0,
+        "cap": 25,
+        "score": 100
+      },
+      {
+        "id": "signature",
+        "label": "Signatures & randomness",
+        "penalty": 0,
+        "cap": 15,
+        "score": 100
+      },
+      {
+        "id": "logic",
+        "label": "Logic & arithmetic",
+        "penalty": 0,
+        "cap": 10,
+        "score": 100
+      },
+      {
+        "id": "centralization",
+        "label": "Centralization",
+        "penalty": 5,
+        "cap": 10,
+        "score": 50
+      },
+      {
+        "id": "hygiene",
+        "label": "Code hygiene",
+        "penalty": 0,
+        "cap": 10,
+        "score": 100
+      }
+    ],
+    "residualThreats": {
+      "Low": 2
+    },
+    "sizeFactor": 1,
+    "method": "100 minus per-category penalties. Each finding costs severity weight (High 12, Medium 5, Low 1.5, Info 0) × confidence (High 1, Medium 0.7, Low 0.4); Medium/Low penalties are divided by a size factor √(LOC/3000) (min 1). Each category is capped so one noisy detector cannot dominate. Centralization averages, over contracts with privileged functions, 0.4 per privileged entry point + 1 per value-moving/upgrade power (capped at 10), reduced 40% when a timelock is in scope."
+  },
+  "threat": {
+    "features": {
+      "ERC20": [
+        "ENSToken"
+      ],
+      "Ownable": [
+        "ENSToken"
+      ],
+      "EIP712": [
+        "ENSToken"
+      ],
+      "Permit": [
+        "ENSToken"
+      ],
+      "Votes": [
+        "ENSToken"
+      ]
+    },
+    "assets": [
+      {
+        "id": "ledger",
+        "name": "Token ledger: balances, allowances, supply, ownership",
+        "entryPoints": 9,
+        "byGate": {
+          "pre-authorized": [
+            "ENSToken.claimTokens"
+          ],
+          "privileged": [
+            "ENSToken.sweep",
+            "ENSToken.mint"
+          ],
+          "signature": [
+            "ENSToken.permit"
+          ],
+          "caller-scoped": [
+            "ENSToken.transfer"
+          ],
+          "asset-owner": [
+            "ENSToken.approve",
+            "ENSToken.transferFrom",
+            "ENSToken.increaseAllowance",
+            "ENSToken.decreaseAllowance"
+          ]
+        },
+        "exposure": "user-scoped"
+      },
+      {
+        "id": "roles",
+        "name": "Ownership and role assignments",
+        "entryPoints": 7,
+        "byGate": {
+          "privileged": [
+            "ENSToken.renounceOwnership",
+            "ENSToken.transferOwnership"
+          ],
+          "signature": [
+            "ENSToken.permit"
+          ],
+          "asset-owner": [
+            "ENSToken.approve",
+            "ENSToken.transferFrom",
+            "ENSToken.increaseAllowance",
+            "ENSToken.decreaseAllowance"
+          ]
+        },
+        "exposure": "user-scoped"
+      },
+      {
+        "id": "governance",
+        "name": "Proposals, votes and delegated voting power",
+        "entryPoints": 7,
+        "byGate": {
+          "pre-authorized": [
+            "ENSToken.claimTokens"
+          ],
+          "privileged": [
+            "ENSToken.sweep",
+            "ENSToken.mint"
+          ],
+          "caller-scoped": [
+            "ENSToken.delegate",
+            "ENSToken.transfer"
+          ],
+          "signature": [
+            "ENSToken.delegateBySig"
+          ],
+          "asset-owner": [
+            "ENSToken.transferFrom"
+          ]
+        },
+        "exposure": "user-scoped"
+      }
+    ],
+    "actors": [
+      {
+        "name": "Anyone (incl. attacker contracts / MEV searchers)",
+        "trust": "untrusted",
+        "entryPoints": 0,
+        "note": "Can call every permissionless entry point, in any order, atomically with flash-loaned capital."
+      },
+      {
+        "name": "Users acting on their own positions",
+        "trust": "untrusted",
+        "entryPoints": 6,
+        "note": "Gated by msg.sender, ownership or allowance."
+      },
+      {
+        "name": "Role: owner",
+        "trust": "trusted",
+        "entryPoints": 5,
+        "functions": [
+          "ENSToken.sweep",
+          "ENSToken.setMerkleRoot",
+          "ENSToken.mint",
+          "ENSToken.renounceOwnership",
+          "ENSToken.transferOwnership"
+        ],
+        "note": "Privileged; compromise or misuse affects every user."
+      },
+      {
+        "name": "Off-chain signers / relayers",
+        "trust": "semi-trusted",
+        "entryPoints": 2,
+        "functions": [
+          "ENSToken.delegateBySig",
+          "ENSToken.permit"
+        ],
+        "note": "Authority comes from signatures, not msg.sender."
+      }
+    ],
+    "boundaries": [],
+    "threats": [
+      {
+        "stride": "Elevation of privilege",
+        "title": "Compromised or malicious privileged key",
+        "actor": "owner",
+        "asset": "Configuration, ledger, custody",
+        "vector": "Privileged functions such as sweep, mint, transferOwnership can change rules or move value.",
+        "mitigations": [
+          "Ownable"
+        ],
+        "residual": "Low",
+        "related": [
+          "TS-003"
+        ]
+      },
+      {
+        "stride": "Spoofing",
+        "title": "Signature replay or forgery",
+        "actor": "Anyone holding a signature",
+        "asset": "Nonces and signature state, ledger",
+        "vector": "Signature reused (same chain, other chain, other contract) or permit front-run to grief a dependent transaction.",
+        "mitigations": [
+          "EIP-712 domain separator (chainId, verifyingContract)",
+          "ECDSA library (malleability checks)"
+        ],
+        "residual": "Low",
+        "related": []
+      }
+    ],
+    "overview": [
+      {
+        "name": "ENSToken",
+        "file": "contract/contracts/ENSToken.sol",
+        "abstract": false,
+        "inherits": [
+          "Ownable",
+          "ERC20Votes",
+          "ERC20Permit",
+          "EIP712",
+          "IERC20Permit",
+          "ERC20",
+          "IERC20Metadata",
+          "IERC20",
+          "Context"
+        ],
+        "entryPoints": 14,
+        "views": 16,
+        "gates": {
+          "pre-authorized": 1,
+          "privileged": 5,
+          "caller-scoped": 2,
+          "signature": 2,
+          "asset-owner": 4
+        }
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "TS-001",
+      "entryPoints": [],
+      "contexts": [],
+      "detector": "floating-pragma",
+      "category": "hygiene",
+      "title": "Floating pragma in 2 files",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "-",
+      "function": "-",
+      "line": 1,
+      "location": "contract/contracts/ENSToken.sol:1",
+      "description": "e.g. `pragma solidity ^0.8.2`. Fine for reusable libraries; deployable contracts should pin the audited compiler.",
+      "recommendation": "Pin the compiler for deployments."
+    },
+    {
+      "id": "TS-002",
+      "entryPoints": [],
+      "contexts": [
+        "ENSToken"
+      ],
+      "detector": "timestamp",
+      "category": "logic",
+      "title": "Logic depends on block.timestamp/number",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "ENSToken",
+      "function": "mint",
+      "line": 107,
+      "location": "contract/contracts/ENSToken.sol:107",
+      "description": "Validators can skew timestamps by a few seconds; fine for coarse deadlines, not for sub-minute windows or randomness.",
+      "recommendation": "Make sure tolerances are much larger than possible skew."
+    },
+    {
+      "id": "TS-003",
+      "entryPoints": [
+        "ENSToken.sweep",
+        "ENSToken.setMerkleRoot",
+        "ENSToken.mint",
+        "ENSToken.renounceOwnership",
+        "ENSToken.transferOwnership"
+      ],
+      "contexts": [
+        "ENSToken"
+      ],
+      "detector": "centralization",
+      "category": "centralization",
+      "title": "5 privileged entry points",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "ENSToken",
+      "function": "-",
+      "line": 19,
+      "location": "contract/contracts/ENSToken.sol:19",
+      "description": "Trusted roles: **owner** → sweep, setMerkleRoot, mint, renounceOwnership, transferOwnership. Compromise of these keys is a single point of failure.",
+      "recommendation": "Hold privileged roles in a multisig behind a timelock; split roles by blast radius; document them for users."
+    },
+    {
+      "id": "TS-004",
+      "entryPoints": [],
+      "contexts": [
+        "ENSToken"
+      ],
+      "detector": "timestamp",
+      "category": "logic",
+      "title": "Logic depends on block.timestamp/number",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "ENSToken",
+      "function": "sweep",
+      "line": 77,
+      "location": "contract/contracts/ENSToken.sol:77",
+      "description": "Validators can skew timestamps by a few seconds; fine for coarse deadlines, not for sub-minute windows or randomness.",
+      "recommendation": "Make sure tolerances are much larger than possible skew."
+    }
+  ],
+  "graphs": [
+    {
+      "contract": "ENSToken",
+      "file": "contract/contracts/ENSToken.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [
+        "Ownable",
+        "ERC20Votes",
+        "ERC20Permit",
+        "EIP712",
+        "IERC20Permit",
+        "ERC20",
+        "IERC20Metadata",
+        "IERC20",
+        "Context"
+      ],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "ENSToken.claimTokens(uint256,address,bytes32[])",
+          "kind": "entry",
+          "gate": "pre-authorized",
+          "roles": [],
+          "evidence": [
+            "state-machine / commitment check via MerkleProof.verify (allow-list)()"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "claimTokens",
+          "contract": "ENSToken",
+          "file": "contract/contracts/ENSToken.sol",
+          "line": 59,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [
+            "Claim"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSToken.sweep(address)",
+          "kind": "entry",
+          "gate": "privileged",
+          "roles": [
+            "owner"
+          ],
+          "evidence": [
+            "modifier onlyOwner",
+            "check owner() == _msgSender() (contract/@openzeppelin/contracts/access/Ownable.sol:42)"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "sweep",
+          "contract": "ENSToken",
+          "file": "contract/contracts/ENSToken.sol",
+          "line": 76,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [
+            "onlyOwner"
+          ],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-004",
+              "severity": "Info"
+            }
+          ]
+        },
+        {
+          "id": "ENSToken.setMerkleRoot(bytes32)",
+          "kind": "entry",
+          "gate": "privileged",
+          "roles": [
+            "owner"
+          ],
+          "evidence": [
+            "modifier onlyOwner",
+            "check owner() == _msgSender() (contract/@openzeppelin/contracts/access/Ownable.sol:42)"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "setMerkleRoot",
+          "contract": "ENSToken",
+          "file": "contract/contracts/ENSToken.sol",
+          "line": 93,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [
+            "onlyOwner"
+          ],
+          "writes": [
+            "merkleRoot"
+          ],
+          "emits": [
+            "MerkleRootChanged"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSToken.mint(address,uint256)",
+          "kind": "entry",
+          "gate": "privileged",
+          "roles": [
+            "owner"
+          ],
+          "evidence": [
+            "modifier onlyOwner",
+            "check owner() == _msgSender() (contract/@openzeppelin/contracts/access/Ownable.sol:42)"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "mint",
+          "contract": "ENSToken",
+          "file": "contract/contracts/ENSToken.sol",
+          "line": 105,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [
+            "onlyOwner"
+          ],
+          "writes": [
+            "nextMint"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-002",
+              "severity": "Info"
+            }
+          ]
+        },
+        {
+          "id": "Ownable.renounceOwnership()",
+          "kind": "entry",
+          "gate": "privileged",
+          "roles": [
+            "owner"
+          ],
+          "evidence": [
+            "modifier onlyOwner",
+            "check owner() == _msgSender() (contract/@openzeppelin/contracts/access/Ownable.sol:42)"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "renounceOwnership",
+          "contract": "Ownable",
+          "file": "contract/@openzeppelin/contracts/access/Ownable.sol",
+          "line": 53,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [
+            "onlyOwner"
+          ],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Ownable.transferOwnership(address)",
+          "kind": "entry",
+          "gate": "privileged",
+          "roles": [
+            "owner"
+          ],
+          "evidence": [
+            "modifier onlyOwner",
+            "check owner() == _msgSender() (contract/@openzeppelin/contracts/access/Ownable.sol:42)"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "transferOwnership",
+          "contract": "Ownable",
+          "file": "contract/@openzeppelin/contracts/access/Ownable.sol",
+          "line": 61,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [
+            "onlyOwner"
+          ],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Votes.delegate(address)",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "delegate",
+          "contract": "ERC20Votes",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+          "line": 136,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Votes.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+          "kind": "entry",
+          "gate": "signature",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "delegateBySig",
+          "contract": "ERC20Votes",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+          "line": 143,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Permit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+          "kind": "entry",
+          "gate": "signature",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "permit",
+          "contract": "ERC20Permit",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol",
+          "line": 40,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20.transfer(address,uint256)",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "transfer",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 112,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20.approve(address,uint256)",
+          "kind": "entry",
+          "gate": "asset-owner",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "approve",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 131,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20.transferFrom(address,address,uint256)",
+          "kind": "entry",
+          "gate": "asset-owner",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "transferFrom",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 149,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20.increaseAllowance(address,uint256)",
+          "kind": "entry",
+          "gate": "asset-owner",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "increaseAllowance",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 177,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20.decreaseAllowance(address,uint256)",
+          "kind": "entry",
+          "gate": "asset-owner",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "decreaseAllowance",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 196,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "MerkleProof.verify(bytes32[],bytes32,bytes32)",
+          "kind": "library",
+          "label": "MerkleProof.verify",
+          "contract": "MerkleProof",
+          "file": "contract/contracts/MerkleProof.sol",
+          "line": 22,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSToken.isClaimed(uint256)",
+          "kind": "internal",
+          "label": "isClaimed",
+          "contract": "ENSToken",
+          "file": "contract/contracts/ENSToken.sol",
+          "line": 85,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "BitMaps.set(BitMap,uint256)",
+          "kind": "library",
+          "label": "BitMaps.set",
+          "contract": "BitMaps",
+          "file": "contract/@openzeppelin/contracts/utils/structs/BitMaps.sol",
+          "line": 40,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "bitmap"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Votes._delegate(address,address)",
+          "kind": "internal",
+          "label": "ERC20Votes._delegate",
+          "contract": "ERC20Votes",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+          "line": 208,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_delegates"
+          ],
+          "emits": [
+            "DelegateChanged"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20._transfer(address,address,uint256)",
+          "kind": "internal",
+          "label": "ERC20._transfer",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 220,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_balances"
+          ],
+          "emits": [
+            "Transfer"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Ownable.owner()",
+          "kind": "internal",
+          "label": "Ownable.owner",
+          "contract": "Ownable",
+          "file": "contract/@openzeppelin/contracts/access/Ownable.sol",
+          "line": 34,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Context._msgSender()",
+          "kind": "internal",
+          "label": "Context._msgSender",
+          "contract": "Context",
+          "file": "contract/@openzeppelin/contracts/utils/Context.sol",
+          "line": 16,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20.balanceOf(address)",
+          "kind": "internal",
+          "label": "ERC20.balanceOf",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 100,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20.totalSupply()",
+          "kind": "internal",
+          "label": "ERC20.totalSupply",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 93,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSToken._mint(address,uint256)",
+          "kind": "internal",
+          "label": "_mint",
+          "contract": "ENSToken",
+          "file": "contract/contracts/ENSToken.sol",
+          "line": 122,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Ownable._setOwner(address)",
+          "kind": "internal",
+          "label": "Ownable._setOwner",
+          "contract": "Ownable",
+          "file": "contract/@openzeppelin/contracts/access/Ownable.sol",
+          "line": 66,
+          "visibility": "private",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_owner"
+          ],
+          "emits": [
+            "OwnershipTransferred"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "EIP712._hashTypedDataV4(bytes32)",
+          "kind": "internal",
+          "label": "EIP712._hashTypedDataV4",
+          "contract": "EIP712",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/draft-EIP712.sol",
+          "line": 98,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ECDSA.recover(bytes32,uint8,bytes32,bytes32)",
+          "kind": "library",
+          "label": "ECDSA.recover",
+          "contract": "ECDSA",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+          "line": 182,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Permit._useNonce(address)",
+          "kind": "internal",
+          "label": "ERC20Permit._useNonce",
+          "contract": "ERC20Permit",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol",
+          "line": 81,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20._approve(address,address,uint256)",
+          "kind": "internal",
+          "label": "ERC20._approve",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 304,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_allowances"
+          ],
+          "emits": [
+            "Approval"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "BitMaps.get(BitMap,uint256)",
+          "kind": "library",
+          "label": "BitMaps.get",
+          "contract": "BitMaps",
+          "file": "contract/@openzeppelin/contracts/utils/structs/BitMaps.sol",
+          "line": 16,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Votes.delegates(address)",
+          "kind": "internal",
+          "label": "ERC20Votes.delegates",
+          "contract": "ERC20Votes",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+          "line": 67,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Votes._moveVotingPower(address,address,uint256)",
+          "kind": "internal",
+          "label": "ERC20Votes._moveVotingPower",
+          "contract": "ERC20Votes",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+          "line": 218,
+          "visibility": "private",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [
+            "DelegateVotesChanged"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20._beforeTokenTransfer(address,address,uint256)",
+          "kind": "internal",
+          "label": "ERC20._beforeTokenTransfer",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 330,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSToken._afterTokenTransfer(address,address,uint256)",
+          "kind": "internal",
+          "label": "_afterTokenTransfer",
+          "contract": "ENSToken",
+          "file": "contract/contracts/ENSToken.sol",
+          "line": 115,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Votes._mint(address,uint256)",
+          "kind": "internal",
+          "label": "ERC20Votes._mint",
+          "contract": "ERC20Votes",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+          "line": 172,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "EIP712._domainSeparatorV4()",
+          "kind": "internal",
+          "label": "EIP712._domainSeparatorV4",
+          "contract": "EIP712",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/draft-EIP712.sol",
+          "line": 67,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ECDSA.toTypedDataHash(bytes32,bytes32)",
+          "kind": "library",
+          "label": "ECDSA.toTypedDataHash",
+          "contract": "ECDSA",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+          "line": 216,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ECDSA.tryRecover(bytes32,bytes)",
+          "kind": "internal",
+          "label": "ECDSA.tryRecover",
+          "contract": "ECDSA",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+          "line": 54,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": true,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ECDSA._throwError(RecoverError)",
+          "kind": "internal",
+          "label": "ECDSA._throwError",
+          "contract": "ECDSA",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+          "line": 20,
+          "visibility": "private",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Counters.current(Counter)",
+          "kind": "library",
+          "label": "Counters.current",
+          "contract": "Counters",
+          "file": "contract/@openzeppelin/contracts/utils/Counters.sol",
+          "line": 21,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Counters.increment(Counter)",
+          "kind": "library",
+          "label": "Counters.increment",
+          "contract": "Counters",
+          "file": "contract/@openzeppelin/contracts/utils/Counters.sol",
+          "line": 25,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "counter"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Votes._writeCheckpoint(Checkpoint[],function,uint256)",
+          "kind": "internal",
+          "label": "ERC20Votes._writeCheckpoint",
+          "contract": "ERC20Votes",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+          "line": 236,
+          "visibility": "private",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "ckpts"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Votes._afterTokenTransfer(address,address,uint256)",
+          "kind": "internal",
+          "label": "ERC20Votes._afterTokenTransfer",
+          "contract": "ERC20Votes",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+          "line": 193,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20._mint(address,uint256)",
+          "kind": "internal",
+          "label": "ERC20._mint",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 251,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_totalSupply",
+            "_balances"
+          ],
+          "emits": [
+            "Transfer"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20Votes._maxSupply()",
+          "kind": "internal",
+          "label": "ERC20Votes._maxSupply",
+          "contract": "ERC20Votes",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
+          "line": 165,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "EIP712._buildDomainSeparator(bytes32,bytes32,bytes32)",
+          "kind": "internal",
+          "label": "EIP712._buildDomainSeparator",
+          "contract": "EIP712",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/draft-EIP712.sol",
+          "line": 75,
+          "visibility": "private",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "SafeCast.toUint224(uint256)",
+          "kind": "library",
+          "label": "SafeCast.toUint224",
+          "contract": "SafeCast",
+          "file": "contract/@openzeppelin/contracts/utils/math/SafeCast.sol",
+          "line": 31,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "SafeCast.toUint32(uint256)",
+          "kind": "library",
+          "label": "SafeCast.toUint32",
+          "contract": "SafeCast",
+          "file": "contract/@openzeppelin/contracts/utils/math/SafeCast.sol",
+          "line": 91,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ERC20._afterTokenTransfer(address,address,uint256)",
+          "kind": "internal",
+          "label": "ERC20._afterTokenTransfer",
+          "contract": "ERC20",
+          "file": "contract/@openzeppelin/contracts/token/ERC20/ERC20.sol",
+          "line": 350,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "ENSToken.claimTokens(uint256,address,bytes32[])",
+          "to": "MerkleProof.verify(bytes32[],bytes32,bytes32)",
+          "kind": "library"
+        },
+        {
+          "from": "ENSToken.claimTokens(uint256,address,bytes32[])",
+          "to": "ENSToken.isClaimed(uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.claimTokens(uint256,address,bytes32[])",
+          "to": "BitMaps.set(BitMap,uint256)",
+          "kind": "library"
+        },
+        {
+          "from": "ENSToken.claimTokens(uint256,address,bytes32[])",
+          "to": "ERC20Votes._delegate(address,address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.claimTokens(uint256,address,bytes32[])",
+          "to": "ERC20._transfer(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.sweep(address)",
+          "to": "Ownable.owner()",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.sweep(address)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.sweep(address)",
+          "to": "ERC20.balanceOf(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.sweep(address)",
+          "to": "ERC20._transfer(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.setMerkleRoot(bytes32)",
+          "to": "Ownable.owner()",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.setMerkleRoot(bytes32)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.mint(address,uint256)",
+          "to": "Ownable.owner()",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.mint(address,uint256)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.mint(address,uint256)",
+          "to": "ERC20.totalSupply()",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.mint(address,uint256)",
+          "to": "ENSToken._mint(address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "Ownable.renounceOwnership()",
+          "to": "Ownable.owner()",
+          "kind": "internal"
+        },
+        {
+          "from": "Ownable.renounceOwnership()",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "Ownable.renounceOwnership()",
+          "to": "Ownable._setOwner(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "Ownable.transferOwnership(address)",
+          "to": "Ownable.owner()",
+          "kind": "internal"
+        },
+        {
+          "from": "Ownable.transferOwnership(address)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "Ownable.transferOwnership(address)",
+          "to": "Ownable._setOwner(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes.delegate(address)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes.delegate(address)",
+          "to": "ERC20Votes._delegate(address,address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+          "to": "EIP712._hashTypedDataV4(bytes32)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+          "to": "ECDSA.recover(bytes32,uint8,bytes32,bytes32)",
+          "kind": "library"
+        },
+        {
+          "from": "ERC20Votes.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+          "to": "ERC20Permit._useNonce(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes.delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+          "to": "ERC20Votes._delegate(address,address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Permit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+          "to": "ERC20Permit._useNonce(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Permit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+          "to": "EIP712._hashTypedDataV4(bytes32)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Permit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+          "to": "ECDSA.recover(bytes32,uint8,bytes32,bytes32)",
+          "kind": "library"
+        },
+        {
+          "from": "ERC20Permit.permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+          "to": "ERC20._approve(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.transfer(address,uint256)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.transfer(address,uint256)",
+          "to": "ERC20._transfer(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.approve(address,uint256)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.approve(address,uint256)",
+          "to": "ERC20._approve(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.transferFrom(address,address,uint256)",
+          "to": "ERC20._transfer(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.transferFrom(address,address,uint256)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.transferFrom(address,address,uint256)",
+          "to": "ERC20._approve(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.increaseAllowance(address,uint256)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.increaseAllowance(address,uint256)",
+          "to": "ERC20._approve(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.decreaseAllowance(address,uint256)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20.decreaseAllowance(address,uint256)",
+          "to": "ERC20._approve(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken.isClaimed(uint256)",
+          "to": "BitMaps.get(BitMap,uint256)",
+          "kind": "library"
+        },
+        {
+          "from": "ERC20Votes._delegate(address,address)",
+          "to": "ERC20Votes.delegates(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes._delegate(address,address)",
+          "to": "ERC20.balanceOf(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes._delegate(address,address)",
+          "to": "ERC20Votes._moveVotingPower(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20._transfer(address,address,uint256)",
+          "to": "ERC20._beforeTokenTransfer(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20._transfer(address,address,uint256)",
+          "to": "ENSToken._afterTokenTransfer(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken._mint(address,uint256)",
+          "to": "ERC20Votes._mint(address,uint256)",
+          "kind": "super"
+        },
+        {
+          "from": "EIP712._hashTypedDataV4(bytes32)",
+          "to": "EIP712._domainSeparatorV4()",
+          "kind": "internal"
+        },
+        {
+          "from": "EIP712._hashTypedDataV4(bytes32)",
+          "to": "ECDSA.toTypedDataHash(bytes32,bytes32)",
+          "kind": "library"
+        },
+        {
+          "from": "ECDSA.recover(bytes32,uint8,bytes32,bytes32)",
+          "to": "ECDSA.tryRecover(bytes32,bytes)",
+          "kind": "internal"
+        },
+        {
+          "from": "ECDSA.recover(bytes32,uint8,bytes32,bytes32)",
+          "to": "ECDSA._throwError(RecoverError)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Permit._useNonce(address)",
+          "to": "Counters.current(Counter)",
+          "kind": "library"
+        },
+        {
+          "from": "ERC20Permit._useNonce(address)",
+          "to": "Counters.increment(Counter)",
+          "kind": "library"
+        },
+        {
+          "from": "ERC20Votes._moveVotingPower(address,address,uint256)",
+          "to": "ERC20Votes._writeCheckpoint(Checkpoint[],function,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSToken._afterTokenTransfer(address,address,uint256)",
+          "to": "ERC20Votes._afterTokenTransfer(address,address,uint256)",
+          "kind": "super"
+        },
+        {
+          "from": "ERC20Votes._mint(address,uint256)",
+          "to": "ERC20._mint(address,uint256)",
+          "kind": "super"
+        },
+        {
+          "from": "ERC20Votes._mint(address,uint256)",
+          "to": "ERC20.totalSupply()",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes._mint(address,uint256)",
+          "to": "ERC20Votes._maxSupply()",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes._mint(address,uint256)",
+          "to": "ERC20Votes._writeCheckpoint(Checkpoint[],function,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "EIP712._domainSeparatorV4()",
+          "to": "EIP712._buildDomainSeparator(bytes32,bytes32,bytes32)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes._writeCheckpoint(Checkpoint[],function,uint256)",
+          "to": "SafeCast.toUint224(uint256)",
+          "kind": "library"
+        },
+        {
+          "from": "ERC20Votes._writeCheckpoint(Checkpoint[],function,uint256)",
+          "to": "SafeCast.toUint32(uint256)",
+          "kind": "library"
+        },
+        {
+          "from": "ERC20Votes._afterTokenTransfer(address,address,uint256)",
+          "to": "ERC20._afterTokenTransfer(address,address,uint256)",
+          "kind": "super"
+        },
+        {
+          "from": "ERC20Votes._afterTokenTransfer(address,address,uint256)",
+          "to": "ERC20Votes.delegates(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20Votes._afterTokenTransfer(address,address,uint256)",
+          "to": "ERC20Votes._moveVotingPower(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20._mint(address,uint256)",
+          "to": "ERC20._beforeTokenTransfer(address,address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "ERC20._mint(address,uint256)",
+          "to": "ENSToken._afterTokenTransfer(address,address,uint256)",
+          "kind": "internal"
+        }
+      ]
+    }
+  ],
+  "ai": null
+}

@@ -1,0 +1,1899 @@
+{
+  "tool": {
+    "name": "threatscope",
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-12-16T13:16:46.925Z",
+  "target": {
+    "input": "test/fixtures/vulnerable",
+    "label": "Planted-bug fixtures",
+    "kind": "local"
+  },
+  "stats": {
+    "files": 1,
+    "depFilesResolved": 0,
+    "loc": 185,
+    "contracts": 15,
+    "leafContracts": 14,
+    "libraries": 0,
+    "entryPoints": 16,
+    "parseErrors": [],
+    "unresolvedBases": [],
+    "seconds": 0.12
+  },
+  "scores": {
+    "overall": 25,
+    "grade": "F",
+    "counts": {
+      "High": 5,
+      "Medium": 11,
+      "Low": 6,
+      "Info": 4
+    },
+    "categories": [
+      {
+        "id": "access",
+        "label": "Access control",
+        "penalty": 30,
+        "cap": 30,
+        "score": 0
+      },
+      {
+        "id": "external",
+        "label": "External calls & reentrancy",
+        "penalty": 25,
+        "cap": 25,
+        "score": 0
+      },
+      {
+        "id": "signature",
+        "label": "Signatures & randomness",
+        "penalty": 6.5,
+        "cap": 15,
+        "score": 56
+      },
+      {
+        "id": "logic",
+        "label": "Logic & arithmetic",
+        "penalty": 10,
+        "cap": 10,
+        "score": 0
+      },
+      {
+        "id": "centralization",
+        "label": "Centralization",
+        "penalty": 0.9,
+        "cap": 10,
+        "score": 91
+      },
+      {
+        "id": "hygiene",
+        "label": "Code hygiene",
+        "penalty": 2.7,
+        "cap": 10,
+        "score": 73
+      }
+    ],
+    "residualThreats": {
+      "High": 2,
+      "Low": 3,
+      "Medium": 4
+    },
+    "sizeFactor": 1,
+    "method": "100 minus per-category penalties. Each finding costs severity weight (High 12, Medium 5, Low 1.5, Info 0) × confidence (High 1, Medium 0.7, Low 0.4); Medium/Low penalties are divided by a size factor √(LOC/3000) (min 1). Each category is capped so one noisy detector cannot dominate. Centralization averages, over contracts with privileged functions, 0.4 per privileged entry point + 1 per value-moving/upgrade power (capped at 10), reduced 40% when a timelock is in scope."
+  },
+  "threat": {
+    "features": {
+      "Accepts ETH": [
+        "ReentrantBank",
+        "OriginWallet",
+        "UUPSUpgradeable",
+        "OpenUpgrade",
+        "PricedMinter",
+        "BatchBuyer",
+        "Piggy"
+      ],
+      "Upgradeable (UUPS)": [
+        "UUPSUpgradeable",
+        "OpenUpgrade"
+      ],
+      "Chainlink oracle": [
+        "PricedMinter"
+      ]
+    },
+    "assets": [
+      {
+        "id": "eth",
+        "name": "Native ETH held by the contracts",
+        "entryPoints": 2,
+        "byGate": {
+          "caller-scoped": [
+            "ReentrantBank.withdraw"
+          ],
+          "permissionless": [
+            "OriginWallet.pay"
+          ]
+        },
+        "exposure": "public"
+      },
+      {
+        "id": "custody",
+        "name": "Tokens in custody (ERC20/721/1155 held by the contract)",
+        "entryPoints": 2,
+        "byGate": {
+          "signature": [
+            "Airdrop.claim"
+          ],
+          "permissionless": [
+            "Payout.pay"
+          ]
+        },
+        "exposure": "public"
+      },
+      {
+        "id": "ledger",
+        "name": "Token ledger: balances, allowances, supply, ownership",
+        "entryPoints": 2,
+        "byGate": {
+          "caller-scoped": [
+            "ReentrantBank.deposit",
+            "ReentrantBank.withdraw"
+          ]
+        },
+        "exposure": "user-scoped"
+      },
+      {
+        "id": "roles",
+        "name": "Ownership and role assignments",
+        "entryPoints": 1,
+        "byGate": {
+          "permissionless": [
+            "OpenInit.initialize"
+          ]
+        },
+        "exposure": "public"
+      },
+      {
+        "id": "upgrade",
+        "name": "Implementation / upgrade pointer",
+        "entryPoints": 1,
+        "byGate": {
+          "privileged": [
+            "OpenUpgrade.upgradeToAndCall"
+          ]
+        },
+        "exposure": "privileged"
+      },
+      {
+        "id": "config",
+        "name": "Security-relevant configuration (fees, limits, oracles, delays)",
+        "entryPoints": 1,
+        "byGate": {
+          "privileged": [
+            "Treasury.setTreasury"
+          ]
+        },
+        "exposure": "privileged"
+      }
+    ],
+    "actors": [
+      {
+        "name": "Anyone (incl. attacker contracts / MEV searchers)",
+        "trust": "untrusted",
+        "entryPoints": 7,
+        "note": "Can call every permissionless entry point, in any order, atomically with flash-loaned capital."
+      },
+      {
+        "name": "Users acting on their own positions",
+        "trust": "untrusted",
+        "entryPoints": 6,
+        "note": "Gated by msg.sender, ownership or allowance."
+      },
+      {
+        "name": "Role: (unnamed gate)",
+        "trust": "trusted",
+        "entryPoints": 1,
+        "functions": [
+          "OpenUpgrade.upgradeToAndCall"
+        ],
+        "note": "Privileged; compromise or misuse affects every user."
+      },
+      {
+        "name": "Role: owner",
+        "trust": "trusted",
+        "entryPoints": 1,
+        "functions": [
+          "Treasury.setTreasury"
+        ],
+        "note": "Privileged; compromise or misuse affects every user."
+      },
+      {
+        "name": "Off-chain signers / relayers",
+        "trust": "semi-trusted",
+        "entryPoints": 1,
+        "functions": [
+          "Airdrop.claim"
+        ],
+        "note": "Authority comes from signatures, not msg.sender."
+      }
+    ],
+    "boundaries": [
+      {
+        "name": "Token contracts (transfer/approve)",
+        "sites": 2,
+        "examples": [
+          "Airdrop.claim (Vulnerable.sol:103)",
+          "Payout.pay (Vulnerable.sol:134)"
+        ]
+      },
+      {
+        "name": "Arbitrary targets (low-level call)",
+        "sites": 2,
+        "examples": [
+          "ReentrantBank.withdraw (Vulnerable.sol:25)",
+          "Executor.exec (Vulnerable.sol:43)"
+        ]
+      },
+      {
+        "name": "delegatecall",
+        "sites": 2,
+        "examples": [
+          "DelegateRunner.run (Vulnerable.sol:52)",
+          "UUPSUpgradeable._upgradeToAndCallUUPS (Vulnerable.sol:84)"
+        ]
+      },
+      {
+        "name": "Oracles",
+        "sites": 1,
+        "examples": [
+          "PricedMinter.buy (Vulnerable.sol:113)"
+        ]
+      }
+    ],
+    "threats": [
+      {
+        "stride": "Tampering",
+        "title": "Logic replaced through an upgrade",
+        "actor": "Upgrade authority",
+        "asset": "All assets; implementation pointer",
+        "vector": "Authorised upgrader (or anyone, if the hook is open) points the proxy at malicious code.",
+        "mitigations": [
+          "upgrade gated by _authorizeUpgrade / ProxyAdmin"
+        ],
+        "residual": "High",
+        "related": [
+          "TS-005"
+        ]
+      },
+      {
+        "stride": "Elevation of privilege",
+        "title": "Compromised or malicious privileged key",
+        "actor": "(unnamed gate), owner",
+        "asset": "Configuration, ledger, custody",
+        "vector": "Privileged functions such as upgradeToAndCall can change rules or move value.",
+        "mitigations": [],
+        "residual": "Low",
+        "related": [
+          "TS-024",
+          "TS-026"
+        ]
+      },
+      {
+        "stride": "Tampering",
+        "title": "Re-entrant callback observes or mutates stale state",
+        "actor": "Malicious token / receiver contract",
+        "asset": "Ledger and custody",
+        "vector": "An external call (token hook, receiver check, ETH send) re-enters before state is final; read-only reentrancy can also mislead integrators reading views.",
+        "mitigations": [
+          "CEI ordering on most paths"
+        ],
+        "residual": "Medium",
+        "related": [
+          "TS-013"
+        ]
+      },
+      {
+        "stride": "Tampering",
+        "title": "Confused deputy via arbitrary call / delegatecall",
+        "actor": "Caller of execute-style functions",
+        "asset": "Custody, approvals granted to the contract",
+        "vector": "Caller-chosen target + calldata executes with this contract's identity (and storage for delegatecall).",
+        "mitigations": [
+          "gating on the reaching entry points (see findings for each gate)"
+        ],
+        "residual": "High",
+        "related": [
+          "TS-003",
+          "TS-004",
+          "TS-022"
+        ]
+      },
+      {
+        "stride": "Spoofing",
+        "title": "Signature replay or forgery",
+        "actor": "Anyone holding a signature",
+        "asset": "Nonces and signature state, ledger",
+        "vector": "Signature reused (same chain, other chain, other contract) or permit front-run to grief a dependent transaction.",
+        "mitigations": [
+          "ECDSA library (malleability checks)"
+        ],
+        "residual": "Medium",
+        "related": [
+          "TS-016",
+          "TS-017"
+        ]
+      },
+      {
+        "stride": "Tampering",
+        "title": "Oracle manipulation or stale price",
+        "actor": "Market manipulator / oracle failure",
+        "asset": "Custody, ledger",
+        "vector": "Bad price feeds valuation, liquidation or minting.",
+        "mitigations": [],
+        "residual": "Medium",
+        "related": [
+          "TS-007"
+        ]
+      },
+      {
+        "stride": "Denial of service",
+        "title": "Gas-bound loops",
+        "actor": "Anyone growing arrays",
+        "asset": "System liveness",
+        "vector": "Operations become impossible: admin pause, or unbounded iteration exceeding the block gas limit.",
+        "mitigations": [],
+        "residual": "Medium",
+        "related": [
+          "TS-018"
+        ]
+      },
+      {
+        "stride": "Repudiation",
+        "title": "Privileged changes without events",
+        "actor": "Privileged roles",
+        "asset": "Configuration",
+        "vector": "Admin actions cannot be monitored or alerted on.",
+        "mitigations": [],
+        "residual": "Low",
+        "related": [
+          "TS-019",
+          "TS-021"
+        ]
+      },
+      {
+        "stride": "Information disclosure",
+        "title": "Public mempool exposes pending actions (MEV)",
+        "actor": "Searchers / validators",
+        "asset": "User value in flight",
+        "vector": "Pending deposits, swaps and liquidations are visible and can be sandwiched or back-run.",
+        "mitigations": [
+          "slippage / min-out parameters where provided"
+        ],
+        "residual": "Low",
+        "related": []
+      }
+    ],
+    "overview": [
+      {
+        "name": "ReentrantBank",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 2,
+        "views": 0,
+        "gates": {
+          "caller-scoped": 2
+        }
+      },
+      {
+        "name": "OriginWallet",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 2,
+        "views": 0,
+        "gates": {
+          "permissionless": 2
+        }
+      },
+      {
+        "name": "OpenInit",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "permissionless": 1
+        }
+      },
+      {
+        "name": "Executor",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "permissionless": 1
+        }
+      },
+      {
+        "name": "DelegateRunner",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "permissionless": 1
+        }
+      },
+      {
+        "name": "OpenUpgrade",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [
+          "UUPSUpgradeable"
+        ],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "privileged": 1
+        }
+      },
+      {
+        "name": "Airdrop",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "signature": 1
+        }
+      },
+      {
+        "name": "PricedMinter",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "caller-scoped": 1
+        }
+      },
+      {
+        "name": "BatchBuyer",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "permissionless": 1
+        }
+      },
+      {
+        "name": "Payout",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "permissionless": 1
+        }
+      },
+      {
+        "name": "Piggy",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "caller-scoped": 1
+        }
+      },
+      {
+        "name": "Registry",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "caller-scoped": 1
+        }
+      },
+      {
+        "name": "Treasury",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 0,
+        "gates": {
+          "privileged": 1
+        }
+      },
+      {
+        "name": "Lottery",
+        "file": "Vulnerable.sol",
+        "abstract": false,
+        "inherits": [],
+        "entryPoints": 1,
+        "views": 1,
+        "gates": {
+          "caller-scoped": 1
+        }
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "TS-001",
+      "entryPoints": [
+        "BatchBuyer.buyMany"
+      ],
+      "contexts": [
+        "BatchBuyer"
+      ],
+      "detector": "msgvalue-loop",
+      "category": "logic",
+      "title": "msg.value read inside a loop",
+      "severity": "High",
+      "confidence": "Medium",
+      "contract": "BatchBuyer",
+      "function": "buyMany",
+      "line": 124,
+      "location": "Vulnerable.sol:124",
+      "description": "The same msg.value is credited on every iteration, so one payment can be counted many times.",
+      "recommendation": "Track the remaining value explicitly and require the total to match msg.value.",
+      "entryGates": {
+        "BatchBuyer.buyMany": "permissionless"
+      }
+    },
+    {
+      "id": "TS-002",
+      "entryPoints": [
+        "OpenInit.initialize"
+      ],
+      "contexts": [
+        "OpenInit"
+      ],
+      "detector": "unprotected-initializer",
+      "category": "access",
+      "title": "Initializer callable by anyone, more than once",
+      "severity": "High",
+      "confidence": "Medium",
+      "contract": "OpenInit",
+      "function": "initialize",
+      "line": 35,
+      "location": "Vulnerable.sol:35",
+      "description": "`initialize` has no `initializer` / access gate. Whoever calls it first (or again) sets the privileged configuration.",
+      "recommendation": "Use OpenZeppelin `initializer`, and call `_disableInitializers()` in the implementation constructor.",
+      "entryGates": {
+        "OpenInit.initialize": "permissionless"
+      }
+    },
+    {
+      "id": "TS-003",
+      "entryPoints": [
+        "Executor.exec"
+      ],
+      "contexts": [
+        "Executor"
+      ],
+      "detector": "arbitrary-call",
+      "category": "access",
+      "title": "Low-level call to a caller-supplied target",
+      "severity": "High",
+      "confidence": "Medium",
+      "contract": "Executor",
+      "function": "exec",
+      "line": 43,
+      "location": "Vulnerable.sol:43",
+      "gateNote": "permissionless",
+      "description": "`target.call(...)` uses a target derived from a parameter. Reached from `exec` with gate **permissionless**. If the contract holds approvals or assets, an arbitrary call can drain them (confused deputy).",
+      "recommendation": "Allow-list targets/selectors, block calls to tokens the contract holds approvals for, or keep this path behind an explicit gate.",
+      "entryGates": {
+        "Executor.exec": "permissionless"
+      }
+    },
+    {
+      "id": "TS-004",
+      "entryPoints": [
+        "DelegateRunner.run"
+      ],
+      "contexts": [
+        "DelegateRunner"
+      ],
+      "detector": "delegatecall",
+      "category": "external",
+      "title": "delegatecall to a caller-influenced address",
+      "severity": "High",
+      "confidence": "Medium",
+      "contract": "DelegateRunner",
+      "function": "run",
+      "line": 52,
+      "location": "Vulnerable.sol:52",
+      "gateNote": "permissionless",
+      "description": "`impl` is delegatecalled; the callee runs with this contract's storage and balance. Reached from `run` (gate: permissionless).",
+      "recommendation": "Restrict delegatecall targets to trusted, immutable code (self, a fixed implementation slot) and keep the gate on every path.",
+      "entryGates": {
+        "DelegateRunner.run": "permissionless"
+      }
+    },
+    {
+      "id": "TS-005",
+      "entryPoints": [
+        "OpenUpgrade.upgradeToAndCall"
+      ],
+      "contexts": [
+        "OpenUpgrade"
+      ],
+      "detector": "open-upgrade",
+      "category": "access",
+      "title": "_authorizeUpgrade does not restrict the caller",
+      "severity": "High",
+      "confidence": "Medium",
+      "contract": "OpenUpgrade",
+      "function": "_authorizeUpgrade",
+      "line": 91,
+      "location": "Vulnerable.sol:91",
+      "description": "`upgradeToAndCall` relies on `_authorizeUpgrade`, whose implementation has no access check: anyone can replace the logic and take every asset.",
+      "recommendation": "Add `onlyOwner` / `onlyRole(UPGRADER_ROLE)` (or a timelock) to `_authorizeUpgrade`.",
+      "entryGates": {
+        "OpenUpgrade.upgradeToAndCall": "privileged"
+      }
+    },
+    {
+      "id": "TS-006",
+      "entryPoints": [
+        "PricedMinter.buy"
+      ],
+      "contexts": [
+        "PricedMinter"
+      ],
+      "detector": "locked-ether",
+      "category": "external",
+      "title": "Contract accepts ETH but has no way to send it out",
+      "severity": "Medium",
+      "confidence": "Low",
+      "contract": "PricedMinter",
+      "function": "buy",
+      "line": 112,
+      "location": "Vulnerable.sol:112",
+      "description": "Payable entry points exist but no path transfers ETH or delegatecalls; ETH sent here may be stuck.",
+      "recommendation": "Add a withdrawal path or drop `payable`."
+    },
+    {
+      "id": "TS-007",
+      "entryPoints": [
+        "PricedMinter.buy"
+      ],
+      "contexts": [
+        "PricedMinter"
+      ],
+      "detector": "stale-oracle",
+      "category": "logic",
+      "title": "Chainlink price used without freshness check",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "contract": "PricedMinter",
+      "function": "buy",
+      "line": 113,
+      "location": "Vulnerable.sol:113",
+      "description": "`latestRoundData()` result is consumed without validating `updatedAt` / round completeness / answer > 0.",
+      "recommendation": "Reject stale or non-positive answers; consider an L2 sequencer uptime check.",
+      "entryGates": {
+        "PricedMinter.buy": "caller-scoped"
+      }
+    },
+    {
+      "id": "TS-008",
+      "entryPoints": [
+        "BatchBuyer.buyMany"
+      ],
+      "contexts": [
+        "BatchBuyer"
+      ],
+      "detector": "locked-ether",
+      "category": "external",
+      "title": "Contract accepts ETH but has no way to send it out",
+      "severity": "Medium",
+      "confidence": "Low",
+      "contract": "BatchBuyer",
+      "function": "buyMany",
+      "line": 122,
+      "location": "Vulnerable.sol:122",
+      "description": "Payable entry points exist but no path transfers ETH or delegatecalls; ETH sent here may be stuck.",
+      "recommendation": "Add a withdrawal path or drop `payable`."
+    },
+    {
+      "id": "TS-009",
+      "entryPoints": [
+        "Payout.pay"
+      ],
+      "contexts": [
+        "Payout"
+      ],
+      "detector": "unsafe-erc20",
+      "category": "external",
+      "title": "ERC20 return value not checked",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "contract": "Payout",
+      "function": "pay",
+      "line": 134,
+      "location": "Vulnerable.sol:134",
+      "description": "`token.transfer(...)` ignores the returned bool. Tokens that return false instead of reverting (or return nothing, like USDT) break accounting.",
+      "recommendation": "Use SafeERC20 (safeTransfer / safeTransferFrom / forceApprove).",
+      "entryGates": {
+        "Payout.pay": "permissionless"
+      }
+    },
+    {
+      "id": "TS-010",
+      "entryPoints": [
+        "Piggy.save"
+      ],
+      "contexts": [
+        "Piggy"
+      ],
+      "detector": "locked-ether",
+      "category": "external",
+      "title": "Contract accepts ETH but has no way to send it out",
+      "severity": "Medium",
+      "confidence": "Low",
+      "contract": "Piggy",
+      "function": "save",
+      "line": 142,
+      "location": "Vulnerable.sol:142",
+      "description": "Payable entry points exist but no path transfers ETH or delegatecalls; ETH sent here may be stuck.",
+      "recommendation": "Add a withdrawal path or drop `payable`."
+    },
+    {
+      "id": "TS-011",
+      "entryPoints": [],
+      "contexts": [
+        "Lottery"
+      ],
+      "detector": "weak-randomness",
+      "category": "signature",
+      "title": "On-chain randomness from block values",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "contract": "Lottery",
+      "function": "draw",
+      "line": 178,
+      "location": "Vulnerable.sol:178",
+      "description": "block.prevrandao / difficulty can be biased by proposers and is known before inclusion.",
+      "recommendation": "Use a VRF or commit-reveal."
+    },
+    {
+      "id": "TS-012",
+      "entryPoints": [],
+      "contexts": [
+        "Lottery"
+      ],
+      "detector": "selfdestruct",
+      "category": "access",
+      "title": "selfdestruct present",
+      "severity": "Medium",
+      "confidence": "High",
+      "contract": "Lottery",
+      "function": "kill",
+      "line": 182,
+      "location": "Vulnerable.sol:182",
+      "description": "selfdestruct can remove code or force-send ETH; post-Cancun it only sends ETH except in the creation transaction.",
+      "recommendation": "Remove it, or gate and document it."
+    },
+    {
+      "id": "TS-013",
+      "entryPoints": [
+        "ReentrantBank.withdraw"
+      ],
+      "contexts": [
+        "ReentrantBank"
+      ],
+      "detector": "reentrancy-cei",
+      "category": "external",
+      "title": "State written after an external call (checks-effects-interactions)",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "contract": "ReentrantBank",
+      "function": "withdraw",
+      "line": 25,
+      "location": "Vulnerable.sol:25",
+      "description": "`msg.sender.call(...)` hands control to another contract, and `balances[msg.sender]` is written afterwards (Vulnerable.sol:27) with no reentrancy guard on `withdraw`. A malicious callee can re-enter while state is stale.",
+      "recommendation": "Move the state update before the interaction, or add a reentrancy guard. If the callee is trusted (e.g. a known token), document the assumption.",
+      "entryGates": {
+        "ReentrantBank.withdraw": "caller-scoped"
+      }
+    },
+    {
+      "id": "TS-014",
+      "entryPoints": [
+        "Executor.exec"
+      ],
+      "contexts": [
+        "Executor"
+      ],
+      "detector": "unchecked-lowlevel",
+      "category": "external",
+      "title": "Return value of low-level call ignored",
+      "severity": "Medium",
+      "confidence": "High",
+      "contract": "Executor",
+      "function": "exec",
+      "line": 43,
+      "location": "Vulnerable.sol:43",
+      "description": "`target.call` can fail silently; execution continues as if it succeeded.",
+      "recommendation": "Check the boolean result (or use Address.sendValue / functionCall).",
+      "entryGates": {
+        "Executor.exec": "permissionless"
+      }
+    },
+    {
+      "id": "TS-015",
+      "entryPoints": [],
+      "contexts": [
+        "OriginWallet"
+      ],
+      "detector": "tx-origin",
+      "category": "access",
+      "title": "tx.origin used for authorization",
+      "severity": "Medium",
+      "confidence": "High",
+      "contract": "OriginWallet",
+      "function": "pay",
+      "line": 63,
+      "location": "Vulnerable.sol:63",
+      "description": "Comparing tx.origin lets any contract the victim calls act on their behalf (phishing).",
+      "recommendation": "Use msg.sender."
+    },
+    {
+      "id": "TS-016",
+      "entryPoints": [
+        "Airdrop.claim"
+      ],
+      "contexts": [
+        "Airdrop"
+      ],
+      "detector": "signature-replay",
+      "category": "signature",
+      "title": "Signature verified without nonce or deadline",
+      "severity": "Medium",
+      "confidence": "Low",
+      "contract": "Airdrop",
+      "function": "claim",
+      "line": 99,
+      "location": "Vulnerable.sol:99",
+      "description": "`claim` authorizes with a signature but no nonce, used-hash set or expiry appears on its path. The same signature may be replayed (also across chains/forks if the digest lacks chainid).",
+      "recommendation": "Bind signatures to a nonce, a deadline and an EIP-712 domain (chainId + verifyingContract).",
+      "entryGates": {
+        "Airdrop.claim": "signature"
+      }
+    },
+    {
+      "id": "TS-017",
+      "entryPoints": [],
+      "contexts": [
+        "Airdrop"
+      ],
+      "detector": "raw-ecrecover",
+      "category": "signature",
+      "title": "ecrecover without zero-address / malleability handling",
+      "severity": "Low",
+      "confidence": "Medium",
+      "contract": "Airdrop",
+      "function": "claim",
+      "line": 101,
+      "location": "Vulnerable.sol:101",
+      "description": "ecrecover returns address(0) for invalid signatures and accepts malleable high-s values.",
+      "recommendation": "Use OpenZeppelin ECDSA.recover."
+    },
+    {
+      "id": "TS-018",
+      "entryPoints": [
+        "Registry.join"
+      ],
+      "contexts": [
+        "Registry"
+      ],
+      "detector": "unbounded-loop",
+      "category": "logic",
+      "title": "Loop bound by a growable storage array on a public path",
+      "severity": "Low",
+      "confidence": "Low",
+      "contract": "Registry",
+      "function": "join",
+      "line": 154,
+      "location": "Vulnerable.sol:154",
+      "description": "Iterates `i < members.length`. If anyone can grow the array, gas cost grows until the function can no longer execute (DoS).",
+      "recommendation": "Bound the array, paginate, or switch to pull-based accounting.",
+      "entryGates": {
+        "Registry.join": "caller-scoped"
+      }
+    },
+    {
+      "id": "TS-019",
+      "entryPoints": [
+        "Treasury.setTreasury"
+      ],
+      "contexts": [
+        "Treasury"
+      ],
+      "detector": "missing-event",
+      "category": "hygiene",
+      "title": "Privileged state change emits no event",
+      "severity": "Low",
+      "confidence": "Medium",
+      "contract": "Treasury",
+      "function": "setTreasury",
+      "line": 170,
+      "location": "Vulnerable.sol:170",
+      "description": "`setTreasury` changes treasury without an event; off-chain monitoring cannot see admin actions.",
+      "recommendation": "Emit an event with old and new values.",
+      "entryGates": {
+        "Treasury.setTreasury": "privileged"
+      }
+    },
+    {
+      "id": "TS-020",
+      "entryPoints": [
+        "Treasury.setTreasury"
+      ],
+      "contexts": [
+        "Treasury"
+      ],
+      "detector": "missing-zero-check",
+      "category": "hygiene",
+      "title": "Address parameter stored without zero-address check",
+      "severity": "Low",
+      "confidence": "Low",
+      "contract": "Treasury",
+      "function": "setTreasury",
+      "line": 170,
+      "location": "Vulnerable.sol:170",
+      "description": "`setTreasury(newTreasury)` writes `treasury` with no check against address(0).",
+      "recommendation": "Reject address(0) for roles, recipients and dependencies.",
+      "entryGates": {
+        "Treasury.setTreasury": "privileged"
+      }
+    },
+    {
+      "id": "TS-021",
+      "entryPoints": [
+        "OpenUpgrade.upgradeToAndCall"
+      ],
+      "contexts": [
+        "OpenUpgrade"
+      ],
+      "detector": "missing-event",
+      "category": "hygiene",
+      "title": "Privileged state change emits no event",
+      "severity": "Low",
+      "confidence": "Medium",
+      "contract": "UUPSUpgradeable",
+      "function": "upgradeToAndCall",
+      "line": 72,
+      "location": "Vulnerable.sol:72",
+      "description": "`upgradeToAndCall` changes <assembly sstore> without an event; off-chain monitoring cannot see admin actions.",
+      "recommendation": "Emit an event with old and new values.",
+      "entryGates": {
+        "OpenUpgrade.upgradeToAndCall": "privileged"
+      }
+    },
+    {
+      "id": "TS-022",
+      "entryPoints": [
+        "UUPSUpgradeable.upgradeToAndCall",
+        "OpenUpgrade.upgradeToAndCall"
+      ],
+      "contexts": [
+        "UUPSUpgradeable",
+        "OpenUpgrade"
+      ],
+      "detector": "delegatecall",
+      "category": "external",
+      "title": "delegatecall to a caller-influenced address",
+      "severity": "Low",
+      "confidence": "Low",
+      "contract": "UUPSUpgradeable",
+      "function": "_upgradeToAndCallUUPS",
+      "line": 84,
+      "location": "Vulnerable.sol:84",
+      "gateNote": "deferred",
+      "description": "`impl` is delegatecalled; the callee runs with this contract's storage and balance. Reached from `upgradeToAndCall` (gate: deferred).",
+      "recommendation": "Restrict delegatecall targets to trusted, immutable code (self, a fixed implementation slot) and keep the gate on every path.",
+      "entryGates": {
+        "UUPSUpgradeable.upgradeToAndCall": "deferred",
+        "OpenUpgrade.upgradeToAndCall": "privileged"
+      }
+    },
+    {
+      "id": "TS-023",
+      "entryPoints": [],
+      "contexts": [],
+      "detector": "floating-pragma",
+      "category": "hygiene",
+      "title": "Floating pragma in 1 file",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "-",
+      "function": "-",
+      "line": 1,
+      "location": "Vulnerable.sol:1",
+      "description": "e.g. `pragma solidity ^0.8.20`. Fine for reusable libraries; deployable contracts should pin the audited compiler.",
+      "recommendation": "Pin the compiler for deployments."
+    },
+    {
+      "id": "TS-024",
+      "entryPoints": [
+        "Treasury.setTreasury"
+      ],
+      "contexts": [
+        "Treasury"
+      ],
+      "detector": "centralization",
+      "category": "centralization",
+      "title": "1 privileged entry point",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "Treasury",
+      "function": "-",
+      "line": 161,
+      "location": "Vulnerable.sol:161",
+      "description": "Trusted roles: **owner** → setTreasury. Compromise of these keys is a single point of failure.",
+      "recommendation": "Hold privileged roles in a multisig behind a timelock; split roles by blast radius; document them for users."
+    },
+    {
+      "id": "TS-025",
+      "entryPoints": [],
+      "contexts": [
+        "UUPSUpgradeable"
+      ],
+      "detector": "inline-assembly",
+      "category": "hygiene",
+      "title": "Inline assembly in 1 function",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "UUPSUpgradeable",
+      "function": "_upgradeToAndCallUUPS",
+      "line": 79,
+      "location": "Vulnerable.sol:79",
+      "description": "Assembly bypasses Solidity's safety checks (memory safety, overflow, types). Each block needs manual review against the invariants it assumes.",
+      "recommendation": "Annotate memory-safe blocks, document invariants, and cover them with differential fuzzing against a Solidity reference."
+    },
+    {
+      "id": "TS-026",
+      "entryPoints": [
+        "OpenUpgrade.upgradeToAndCall"
+      ],
+      "contexts": [
+        "OpenUpgrade"
+      ],
+      "detector": "centralization",
+      "category": "centralization",
+      "title": "1 privileged entry point",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "OpenUpgrade",
+      "function": "-",
+      "line": 90,
+      "location": "Vulnerable.sol:90",
+      "description": "Trusted roles: **(unnamed)** → upgradeToAndCall. Compromise of these keys is a single point of failure.",
+      "recommendation": "Hold privileged roles in a multisig behind a timelock; split roles by blast radius; document them for users."
+    }
+  ],
+  "graphs": [
+    {
+      "contract": "Lottery",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "Lottery.kill()",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "kill",
+          "contract": "Lottery",
+          "file": "Vulnerable.sol",
+          "line": 181,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-012",
+              "severity": "Medium"
+            }
+          ]
+        }
+      ],
+      "edges": []
+    },
+    {
+      "contract": "Executor",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "Executor.exec(address,bytes)",
+          "kind": "entry",
+          "gate": "permissionless",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "exec",
+          "contract": "Executor",
+          "file": "Vulnerable.sol",
+          "line": 42,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 1,
+          "findings": [
+            {
+              "id": "TS-003",
+              "severity": "High"
+            },
+            {
+              "id": "TS-014",
+              "severity": "Medium"
+            }
+          ]
+        },
+        {
+          "id": "sink:call:target.call",
+          "kind": "sink",
+          "sink": "call",
+          "label": "target.call()",
+          "value": false,
+          "fromParam": true,
+          "file": "Vulnerable.sol",
+          "line": 43,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "Executor.exec(address,bytes)",
+          "to": "sink:call:target.call",
+          "kind": "call"
+        }
+      ]
+    },
+    {
+      "contract": "Airdrop",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "Airdrop.claim(address,uint256,uint8,bytes32,bytes32)",
+          "kind": "entry",
+          "gate": "signature",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "claim",
+          "contract": "Airdrop",
+          "file": "Vulnerable.sol",
+          "line": 99,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-016",
+              "severity": "Medium"
+            },
+            {
+              "id": "TS-017",
+              "severity": "Low"
+            }
+          ]
+        },
+        {
+          "id": "sink:token:token.transfer",
+          "kind": "sink",
+          "sink": "token",
+          "label": "token.transfer()",
+          "value": false,
+          "fromParam": false,
+          "file": "Vulnerable.sol",
+          "line": 103,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "Airdrop.claim(address,uint256,uint8,bytes32,bytes32)",
+          "to": "sink:token:token.transfer",
+          "kind": "token"
+        }
+      ]
+    },
+    {
+      "contract": "Treasury",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "Treasury.setTreasury(address)",
+          "kind": "entry",
+          "gate": "privileged",
+          "roles": [
+            "owner"
+          ],
+          "evidence": [
+            "modifier onlyOwner",
+            "check msg.sender == owner (Vulnerable.sol:166)"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "setTreasury",
+          "contract": "Treasury",
+          "file": "Vulnerable.sol",
+          "line": 170,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [
+            "onlyOwner"
+          ],
+          "writes": [
+            "treasury"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-019",
+              "severity": "Low"
+            },
+            {
+              "id": "TS-020",
+              "severity": "Low"
+            }
+          ]
+        }
+      ],
+      "edges": []
+    },
+    {
+      "contract": "ReentrantBank",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "ReentrantBank.deposit()",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": true,
+          "guard": false,
+          "label": "deposit",
+          "contract": "ReentrantBank",
+          "file": "Vulnerable.sol",
+          "line": 19,
+          "visibility": "external",
+          "mutability": "payable",
+          "modifiers": [],
+          "writes": [
+            "balances"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ReentrantBank.withdraw()",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "withdraw",
+          "contract": "ReentrantBank",
+          "file": "Vulnerable.sol",
+          "line": 23,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "balances"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 1,
+          "findings": [
+            {
+              "id": "TS-013",
+              "severity": "Medium"
+            }
+          ]
+        },
+        {
+          "id": "sink:call:msg.sender.call",
+          "kind": "sink",
+          "sink": "call",
+          "label": "msg.sender.call()",
+          "value": true,
+          "fromParam": false,
+          "file": "Vulnerable.sol",
+          "line": 25,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "ReentrantBank.withdraw()",
+          "to": "sink:call:msg.sender.call",
+          "kind": "call"
+        }
+      ]
+    },
+    {
+      "contract": "OriginWallet",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "OriginWallet.pay(address,uint256)",
+          "kind": "entry",
+          "gate": "permissionless",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "pay",
+          "contract": "OriginWallet",
+          "file": "Vulnerable.sol",
+          "line": 62,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 1,
+          "findings": [
+            {
+              "id": "TS-015",
+              "severity": "Medium"
+            }
+          ]
+        },
+        {
+          "id": "OriginWallet.receive()",
+          "kind": "entry",
+          "gate": "permissionless",
+          "roles": [],
+          "evidence": [],
+          "payable": true,
+          "guard": false,
+          "label": "receive",
+          "contract": "OriginWallet",
+          "file": "Vulnerable.sol",
+          "line": 67,
+          "visibility": "external",
+          "mutability": "payable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "sink:call:to.transfer",
+          "kind": "sink",
+          "sink": "call",
+          "label": "to.transfer()",
+          "value": true,
+          "fromParam": true,
+          "file": "Vulnerable.sol",
+          "line": 64,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "OriginWallet.pay(address,uint256)",
+          "to": "sink:call:to.transfer",
+          "kind": "call"
+        }
+      ]
+    },
+    {
+      "contract": "OpenInit",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "OpenInit.initialize(address)",
+          "kind": "entry",
+          "gate": "permissionless",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "initialize",
+          "contract": "OpenInit",
+          "file": "Vulnerable.sol",
+          "line": 35,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "owner"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-002",
+              "severity": "High"
+            }
+          ]
+        }
+      ],
+      "edges": []
+    },
+    {
+      "contract": "DelegateRunner",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "DelegateRunner.run(address,bytes)",
+          "kind": "entry",
+          "gate": "permissionless",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "run",
+          "contract": "DelegateRunner",
+          "file": "Vulnerable.sol",
+          "line": 51,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 1,
+          "findings": [
+            {
+              "id": "TS-004",
+              "severity": "High"
+            }
+          ]
+        },
+        {
+          "id": "sink:delegatecall:impl.delegatecall",
+          "kind": "sink",
+          "sink": "delegatecall",
+          "label": "impl.delegatecall()",
+          "value": false,
+          "fromParam": true,
+          "file": "Vulnerable.sol",
+          "line": 52,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "DelegateRunner.run(address,bytes)",
+          "to": "sink:delegatecall:impl.delegatecall",
+          "kind": "delegatecall"
+        }
+      ]
+    },
+    {
+      "contract": "OpenUpgrade",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [
+        "UUPSUpgradeable"
+      ],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "UUPSUpgradeable.upgradeToAndCall(address,bytes)",
+          "kind": "entry",
+          "gate": "privileged",
+          "roles": [],
+          "evidence": [
+            "_authorizeUpgrade() at Vulnerable.sol:73"
+          ],
+          "payable": true,
+          "guard": false,
+          "label": "upgradeToAndCall",
+          "contract": "UUPSUpgradeable",
+          "file": "Vulnerable.sol",
+          "line": 72,
+          "visibility": "public",
+          "mutability": "payable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-021",
+              "severity": "Low"
+            }
+          ]
+        },
+        {
+          "id": "OpenUpgrade._authorizeUpgrade(address)",
+          "kind": "internal",
+          "label": "_authorizeUpgrade",
+          "contract": "OpenUpgrade",
+          "file": "Vulnerable.sol",
+          "line": 91,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-005",
+              "severity": "High"
+            }
+          ]
+        },
+        {
+          "id": "UUPSUpgradeable._upgradeToAndCallUUPS(address,bytes)",
+          "kind": "internal",
+          "label": "UUPSUpgradeable._upgradeToAndCallUUPS",
+          "contract": "UUPSUpgradeable",
+          "file": "Vulnerable.sol",
+          "line": 79,
+          "visibility": "private",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "<assembly sstore>"
+          ],
+          "emits": [],
+          "assembly": true,
+          "implemented": true,
+          "external": 1,
+          "findings": [
+            {
+              "id": "TS-022",
+              "severity": "Low"
+            }
+          ]
+        },
+        {
+          "id": "sink:delegatecall:impl.delegatecall",
+          "kind": "sink",
+          "sink": "delegatecall",
+          "label": "impl.delegatecall()",
+          "value": false,
+          "fromParam": true,
+          "file": "Vulnerable.sol",
+          "line": 84,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "UUPSUpgradeable.upgradeToAndCall(address,bytes)",
+          "to": "OpenUpgrade._authorizeUpgrade(address)",
+          "kind": "internal"
+        },
+        {
+          "from": "UUPSUpgradeable.upgradeToAndCall(address,bytes)",
+          "to": "UUPSUpgradeable._upgradeToAndCallUUPS(address,bytes)",
+          "kind": "internal"
+        },
+        {
+          "from": "UUPSUpgradeable._upgradeToAndCallUUPS(address,bytes)",
+          "to": "sink:delegatecall:impl.delegatecall",
+          "kind": "delegatecall"
+        }
+      ]
+    },
+    {
+      "contract": "PricedMinter",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "PricedMinter.buy()",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": true,
+          "guard": false,
+          "label": "buy",
+          "contract": "PricedMinter",
+          "file": "Vulnerable.sol",
+          "line": 112,
+          "visibility": "external",
+          "mutability": "payable",
+          "modifiers": [],
+          "writes": [
+            "credit"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-007",
+              "severity": "Medium"
+            }
+          ]
+        },
+        {
+          "id": "sink:external:feed.latestRoundData",
+          "kind": "sink",
+          "sink": "external",
+          "label": "feed.latestRoundData()",
+          "value": false,
+          "fromParam": false,
+          "file": "Vulnerable.sol",
+          "line": 113,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "PricedMinter.buy()",
+          "to": "sink:external:feed.latestRoundData",
+          "kind": "external"
+        }
+      ]
+    },
+    {
+      "contract": "BatchBuyer",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "BatchBuyer.buyMany(address[])",
+          "kind": "entry",
+          "gate": "permissionless",
+          "roles": [],
+          "evidence": [],
+          "payable": true,
+          "guard": false,
+          "label": "buyMany",
+          "contract": "BatchBuyer",
+          "file": "Vulnerable.sol",
+          "line": 122,
+          "visibility": "external",
+          "mutability": "payable",
+          "modifiers": [],
+          "writes": [
+            "paid"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-001",
+              "severity": "High"
+            }
+          ]
+        }
+      ],
+      "edges": []
+    },
+    {
+      "contract": "Payout",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "Payout.pay(address,uint256)",
+          "kind": "entry",
+          "gate": "permissionless",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "pay",
+          "contract": "Payout",
+          "file": "Vulnerable.sol",
+          "line": 133,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-009",
+              "severity": "Medium"
+            }
+          ]
+        },
+        {
+          "id": "sink:token:token.transfer",
+          "kind": "sink",
+          "sink": "token",
+          "label": "token.transfer()",
+          "value": false,
+          "fromParam": false,
+          "file": "Vulnerable.sol",
+          "line": 134,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "Payout.pay(address,uint256)",
+          "to": "sink:token:token.transfer",
+          "kind": "token"
+        }
+      ]
+    },
+    {
+      "contract": "Registry",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "Registry.join()",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "join",
+          "contract": "Registry",
+          "file": "Vulnerable.sol",
+          "line": 152,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "total"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": [
+            {
+              "id": "TS-018",
+              "severity": "Low"
+            }
+          ]
+        }
+      ],
+      "edges": []
+    },
+    {
+      "contract": "Piggy",
+      "file": "Vulnerable.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "Piggy.save()",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": true,
+          "guard": false,
+          "label": "save",
+          "contract": "Piggy",
+          "file": "Vulnerable.sol",
+          "line": 142,
+          "visibility": "external",
+          "mutability": "payable",
+          "modifiers": [],
+          "writes": [
+            "saved"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        }
+      ],
+      "edges": []
+    }
+  ],
+  "ai": null
+}

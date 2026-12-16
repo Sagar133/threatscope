@@ -1,0 +1,1622 @@
+{
+  "tool": {
+    "name": "threatscope",
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-12-16T13:16:46.741Z",
+  "target": {
+    "input": "1:0x323A76393544d5ecca80cd6ef2A560C6a395b7E3",
+    "label": "ENSGovernor @ 1:0x323A76393544d5ecca80cd6ef2A560C6a395b7E3",
+    "kind": "verified",
+    "chainId": 1,
+    "address": "0x323A76393544d5ecca80cd6ef2A560C6a395b7E3",
+    "source": "sourcify",
+    "contractName": "ENSGovernor",
+    "compiler": "0.8.7+commit.e28d00a7",
+    "implementation": null,
+    "proxyName": null
+  },
+  "stats": {
+    "files": 1,
+    "depFilesResolved": 28,
+    "loc": 104,
+    "contracts": 1,
+    "leafContracts": 1,
+    "libraries": 0,
+    "entryPoints": 8,
+    "parseErrors": [],
+    "unresolvedBases": [],
+    "seconds": 0.504
+  },
+  "scores": {
+    "overall": 99,
+    "grade": "A",
+    "counts": {
+      "High": 0,
+      "Medium": 0,
+      "Low": 0,
+      "Info": 2
+    },
+    "categories": [
+      {
+        "id": "access",
+        "label": "Access control",
+        "penalty": 0,
+        "cap": 30,
+        "score": 100
+      },
+      {
+        "id": "external",
+        "label": "External calls & reentrancy",
+        "penalty": 0,
+        "cap": 25,
+        "score": 100
+      },
+      {
+        "id": "signature",
+        "label": "Signatures & randomness",
+        "penalty": 0,
+        "cap": 15,
+        "score": 100
+      },
+      {
+        "id": "logic",
+        "label": "Logic & arithmetic",
+        "penalty": 0,
+        "cap": 10,
+        "score": 100
+      },
+      {
+        "id": "centralization",
+        "label": "Centralization",
+        "penalty": 0.8,
+        "cap": 10,
+        "score": 92
+      },
+      {
+        "id": "hygiene",
+        "label": "Code hygiene",
+        "penalty": 0,
+        "cap": 10,
+        "score": 100
+      }
+    ],
+    "residualThreats": {
+      "Low": 2,
+      "Medium": 1
+    },
+    "sizeFactor": 1,
+    "method": "100 minus per-category penalties. Each finding costs severity weight (High 12, Medium 5, Low 1.5, Info 0) × confidence (High 1, Medium 0.7, Low 0.4); Medium/Low penalties are divided by a size factor √(LOC/3000) (min 1). Each category is capped so one noisy detector cannot dominate. Centralization averages, over contracts with privileged functions, 0.4 per privileged entry point + 1 per value-moving/upgrade power (capped at 10), reduced 40% when a timelock is in scope."
+  },
+  "threat": {
+    "features": {
+      "Governor": [
+        "ENSGovernor"
+      ],
+      "EIP712": [
+        "ENSGovernor"
+      ],
+      "Accepts ETH": [
+        "ENSGovernor"
+      ]
+    },
+    "assets": [
+      {
+        "id": "governance",
+        "name": "Proposals, votes and delegated voting power",
+        "entryPoints": 5,
+        "byGate": {
+          "pre-authorized": [
+            "ENSGovernor.queue",
+            "ENSGovernor.execute"
+          ],
+          "caller-scoped": [
+            "ENSGovernor.castVote",
+            "ENSGovernor.castVoteWithReason"
+          ],
+          "signature": [
+            "ENSGovernor.castVoteBySig"
+          ]
+        },
+        "exposure": "user-scoped"
+      },
+      {
+        "id": "config",
+        "name": "Security-relevant configuration (fees, limits, oracles, delays)",
+        "entryPoints": 1,
+        "byGate": {
+          "privileged": [
+            "ENSGovernor.updateQuorumNumerator"
+          ]
+        },
+        "exposure": "privileged"
+      }
+    ],
+    "actors": [
+      {
+        "name": "Anyone (incl. attacker contracts / MEV searchers)",
+        "trust": "untrusted",
+        "entryPoints": 0,
+        "note": "Can call every permissionless entry point, in any order, atomically with flash-loaned capital."
+      },
+      {
+        "name": "Users acting on their own positions",
+        "trust": "untrusted",
+        "entryPoints": 2,
+        "note": "Gated by msg.sender, ownership or allowance."
+      },
+      {
+        "name": "Role: governance",
+        "trust": "trusted",
+        "entryPoints": 2,
+        "functions": [
+          "ENSGovernor.updateTimelock",
+          "ENSGovernor.updateQuorumNumerator"
+        ],
+        "note": "Privileged; compromise or misuse affects every user."
+      },
+      {
+        "name": "Off-chain signers / relayers",
+        "trust": "semi-trusted",
+        "entryPoints": 1,
+        "functions": [
+          "ENSGovernor.castVoteBySig"
+        ],
+        "note": "Authority comes from signatures, not msg.sender."
+      }
+    ],
+    "boundaries": [
+      {
+        "name": "Other external contracts",
+        "sites": 7,
+        "examples": [
+          "GovernorVotes.getVotes (contract/@openzeppelin/contracts/governance/extensions/GovernorVotes.sol:25)",
+          "GovernorVotesQuorumFraction.quorum (contract/@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol:31)",
+          "GovernorTimelockControl.state (contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol:57)",
+          "GovernorTimelockControl.queue (contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol:92)",
+          "GovernorTimelockControl.queue (contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol:93)",
+          "GovernorTimelockControl.queue (contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol:94)"
+        ]
+      }
+    ],
+    "threats": [
+      {
+        "stride": "Elevation of privilege",
+        "title": "Compromised or malicious privileged key",
+        "actor": "governance",
+        "asset": "Configuration, ledger, custody",
+        "vector": "Privileged functions such as role-gated setters can change rules or move value.",
+        "mitigations": [],
+        "residual": "Low",
+        "related": [
+          "TS-002"
+        ]
+      },
+      {
+        "stride": "Spoofing",
+        "title": "Signature replay or forgery",
+        "actor": "Anyone holding a signature",
+        "asset": "Nonces and signature state, ledger",
+        "vector": "Signature reused (same chain, other chain, other contract) or permit front-run to grief a dependent transaction.",
+        "mitigations": [
+          "EIP-712 domain separator (chainId, verifyingContract)",
+          "ECDSA library (malleability checks)"
+        ],
+        "residual": "Low",
+        "related": []
+      },
+      {
+        "stride": "Tampering",
+        "title": "Governance capture",
+        "actor": "Large or flash-borrowed voting power",
+        "asset": "Proposals and votes; everything the timelock controls",
+        "vector": "Acquire votes cheaply (borrow, bribe, low quorum) and pass a malicious proposal.",
+        "mitigations": [
+          "snapshot-based voting (checkpoints)",
+          "proposal threshold & quorum (configurable)"
+        ],
+        "residual": "Medium",
+        "related": []
+      }
+    ],
+    "overview": [
+      {
+        "name": "ENSGovernor",
+        "file": "contract/contracts/ENSGovernor.sol",
+        "abstract": false,
+        "inherits": [
+          "GovernorTimelockControl",
+          "GovernorVotesQuorumFraction",
+          "GovernorVotes",
+          "GovernorCountingSimple",
+          "GovernorProposalThreshold",
+          "Governor",
+          "IGovernorTimelock",
+          "IGovernor",
+          "EIP712",
+          "ERC165",
+          "IERC165"
+        ],
+        "entryPoints": 8,
+        "views": 19,
+        "gates": {
+          "pre-authorized": 3,
+          "privileged": 2,
+          "caller-scoped": 2,
+          "signature": 1
+        }
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "TS-001",
+      "entryPoints": [],
+      "contexts": [],
+      "detector": "floating-pragma",
+      "category": "hygiene",
+      "title": "Floating pragma in 1 file",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "-",
+      "function": "-",
+      "line": 1,
+      "location": "contract/contracts/ENSGovernor.sol:1",
+      "description": "e.g. `pragma solidity ^0.8.2`. Fine for reusable libraries; deployable contracts should pin the audited compiler.",
+      "recommendation": "Pin the compiler for deployments."
+    },
+    {
+      "id": "TS-002",
+      "entryPoints": [
+        "ENSGovernor.updateTimelock",
+        "ENSGovernor.updateQuorumNumerator"
+      ],
+      "contexts": [
+        "ENSGovernor"
+      ],
+      "detector": "centralization",
+      "category": "centralization",
+      "title": "2 privileged entry points",
+      "severity": "Info",
+      "confidence": "High",
+      "contract": "ENSGovernor",
+      "function": "-",
+      "line": 11,
+      "location": "contract/contracts/ENSGovernor.sol:11",
+      "description": "Trusted roles: **governance** → updateTimelock, updateQuorumNumerator. Compromise of these keys is a single point of failure.",
+      "recommendation": "Hold privileged roles in a multisig behind a timelock; split roles by blast radius; document them for users."
+    }
+  ],
+  "graphs": [
+    {
+      "contract": "ENSGovernor",
+      "file": "contract/contracts/ENSGovernor.sol",
+      "abstract": false,
+      "concrete": true,
+      "inherits": [
+        "GovernorTimelockControl",
+        "GovernorVotesQuorumFraction",
+        "GovernorVotes",
+        "GovernorCountingSimple",
+        "GovernorProposalThreshold",
+        "Governor",
+        "IGovernorTimelock",
+        "IGovernor",
+        "EIP712",
+        "ERC165",
+        "IERC165",
+        "Context"
+      ],
+      "truncated": false,
+      "nodes": [
+        {
+          "id": "ENSGovernor.propose(address[],uint256[],bytes[],string)",
+          "kind": "entry",
+          "gate": "pre-authorized",
+          "roles": [],
+          "evidence": [
+            "state-machine / commitment check via hashProposal()"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "propose",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 64,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorTimelockControl.queue(address[],uint256[],bytes[],bytes32)",
+          "kind": "entry",
+          "gate": "pre-authorized",
+          "roles": [],
+          "evidence": [
+            "state-machine / commitment check via hashOperationBatch()"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "queue",
+          "contract": "GovernorTimelockControl",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 82,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_timelockIds"
+          ],
+          "emits": [
+            "ProposalQueued"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorTimelockControl.updateTimelock(TimelockController)",
+          "kind": "entry",
+          "gate": "privileged",
+          "roles": [
+            "governance"
+          ],
+          "evidence": [
+            "modifier onlyGovernance",
+            "check _msgSender() == _executor() (contract/@openzeppelin/contracts/governance/Governor.sol:47)"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "updateTimelock",
+          "contract": "GovernorTimelockControl",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 145,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [
+            "onlyGovernance"
+          ],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorVotesQuorumFraction.updateQuorumNumerator(uint256)",
+          "kind": "entry",
+          "gate": "privileged",
+          "roles": [
+            "governance"
+          ],
+          "evidence": [
+            "modifier onlyGovernance",
+            "check _msgSender() == _executor() (contract/@openzeppelin/contracts/governance/Governor.sol:47)"
+          ],
+          "payable": false,
+          "guard": false,
+          "label": "updateQuorumNumerator",
+          "contract": "GovernorVotesQuorumFraction",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol",
+          "line": 34,
+          "visibility": "external",
+          "mutability": "nonpayable",
+          "modifiers": [
+            "onlyGovernance"
+          ],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Governor.execute(address[],uint256[],bytes[],bytes32)",
+          "kind": "entry",
+          "gate": "pre-authorized",
+          "roles": [],
+          "evidence": [
+            "state-machine / commitment check via hashProposal()"
+          ],
+          "payable": true,
+          "guard": false,
+          "label": "execute",
+          "contract": "Governor",
+          "file": "contract/@openzeppelin/contracts/governance/Governor.sol",
+          "line": 203,
+          "visibility": "public",
+          "mutability": "payable",
+          "modifiers": [],
+          "writes": [
+            "_proposals"
+          ],
+          "emits": [
+            "ProposalExecuted"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Governor.castVote(uint256,uint8)",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "castVote",
+          "contract": "Governor",
+          "file": "contract/@openzeppelin/contracts/governance/Governor.sol",
+          "line": 271,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Governor.castVoteWithReason(uint256,uint8,string)",
+          "kind": "entry",
+          "gate": "caller-scoped",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "castVoteWithReason",
+          "contract": "Governor",
+          "file": "contract/@openzeppelin/contracts/governance/Governor.sol",
+          "line": 279,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Governor.castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)",
+          "kind": "entry",
+          "gate": "signature",
+          "roles": [],
+          "evidence": [],
+          "payable": false,
+          "guard": false,
+          "label": "castVoteBySig",
+          "contract": "Governor",
+          "file": "contract/@openzeppelin/contracts/governance/Governor.sol",
+          "line": 291,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorProposalThreshold.propose(address[],uint256[],bytes[],string)",
+          "kind": "internal",
+          "label": "GovernorProposalThreshold.propose",
+          "contract": "GovernorProposalThreshold",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorProposalThreshold.sol",
+          "line": 16,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Governor.hashProposal(address[],uint256[],bytes[],bytes32)",
+          "kind": "internal",
+          "label": "Governor.hashProposal",
+          "contract": "Governor",
+          "file": "contract/@openzeppelin/contracts/governance/Governor.sol",
+          "line": 92,
+          "visibility": "public",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSGovernor.state(uint256)",
+          "kind": "internal",
+          "label": "state",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 55,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "sink:external:_timelock.getMinDelay",
+          "kind": "sink",
+          "sink": "external",
+          "label": "_timelock.getMinDelay()",
+          "value": false,
+          "fromParam": false,
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 92,
+          "findings": []
+        },
+        {
+          "id": "sink:external:_timelock.hashOperationBatch",
+          "kind": "sink",
+          "sink": "external",
+          "label": "_timelock.hashOperationBatch()",
+          "value": false,
+          "fromParam": false,
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 93,
+          "findings": []
+        },
+        {
+          "id": "sink:external:_timelock.scheduleBatch",
+          "kind": "sink",
+          "sink": "external",
+          "label": "_timelock.scheduleBatch()",
+          "value": false,
+          "fromParam": false,
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 94,
+          "findings": []
+        },
+        {
+          "id": "Context._msgSender()",
+          "kind": "internal",
+          "label": "Context._msgSender",
+          "contract": "Context",
+          "file": "contract/@openzeppelin/contracts/utils/Context.sol",
+          "line": 16,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSGovernor._executor()",
+          "kind": "internal",
+          "label": "_executor",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 87,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorTimelockControl._updateTimelock(TimelockController)",
+          "kind": "internal",
+          "label": "GovernorTimelockControl._updateTimelock",
+          "contract": "GovernorTimelockControl",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 149,
+          "visibility": "private",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_timelock"
+          ],
+          "emits": [
+            "TimelockChange"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorVotesQuorumFraction._updateQuorumNumerator(uint256)",
+          "kind": "internal",
+          "label": "GovernorVotesQuorumFraction._updateQuorumNumerator",
+          "contract": "GovernorVotesQuorumFraction",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol",
+          "line": 38,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "_quorumNumerator"
+          ],
+          "emits": [
+            "QuorumNumeratorUpdated"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSGovernor._execute(uint256,address[],uint256[],bytes[],bytes32)",
+          "kind": "internal",
+          "label": "_execute",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 72,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Governor._castVote(uint256,address,uint8,string)",
+          "kind": "internal",
+          "label": "Governor._castVote",
+          "contract": "Governor",
+          "file": "contract/@openzeppelin/contracts/governance/Governor.sol",
+          "line": 313,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [
+            "VoteCast"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 1,
+          "findings": []
+        },
+        {
+          "id": "EIP712._hashTypedDataV4(bytes32)",
+          "kind": "internal",
+          "label": "EIP712._hashTypedDataV4",
+          "contract": "EIP712",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/draft-EIP712.sol",
+          "line": 98,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ECDSA.recover(bytes32,uint8,bytes32,bytes32)",
+          "kind": "library",
+          "label": "ECDSA.recover",
+          "contract": "ECDSA",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+          "line": 182,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSGovernor.getVotes(address,uint256)",
+          "kind": "internal",
+          "label": "getVotes",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 46,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSGovernor.proposalThreshold()",
+          "kind": "internal",
+          "label": "proposalThreshold",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 27,
+          "visibility": "public",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Governor.propose(address[],uint256[],bytes[],string)",
+          "kind": "internal",
+          "label": "Governor.propose",
+          "contract": "Governor",
+          "file": "contract/@openzeppelin/contracts/governance/Governor.sol",
+          "line": 164,
+          "visibility": "public",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [
+            "ProposalCreated"
+          ],
+          "assembly": false,
+          "implemented": true,
+          "external": 6,
+          "findings": []
+        },
+        {
+          "id": "GovernorTimelockControl.state(uint256)",
+          "kind": "internal",
+          "label": "GovernorTimelockControl.state",
+          "contract": "GovernorTimelockControl",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 46,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorTimelockControl._executor()",
+          "kind": "internal",
+          "label": "GovernorTimelockControl._executor",
+          "contract": "GovernorTimelockControl",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 137,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSGovernor.quorumDenominator()",
+          "kind": "internal",
+          "label": "quorumDenominator",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 31,
+          "visibility": "public",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorTimelockControl._execute(uint256,address[],uint256[],bytes[],bytes32)",
+          "kind": "internal",
+          "label": "GovernorTimelockControl._execute",
+          "contract": "GovernorTimelockControl",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 104,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Timers.getDeadline(Timestamp)",
+          "kind": "library",
+          "label": "Timers.getDeadline",
+          "contract": "Timers",
+          "file": "contract/@openzeppelin/contracts/utils/Timers.sol",
+          "line": 13,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorCountingSimple._countVote(uint256,address,uint8,uint256)",
+          "kind": "internal",
+          "label": "GovernorCountingSimple._countVote",
+          "contract": "GovernorCountingSimple",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol",
+          "line": 84,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "proposalvote"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "EIP712._domainSeparatorV4()",
+          "kind": "internal",
+          "label": "EIP712._domainSeparatorV4",
+          "contract": "EIP712",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/draft-EIP712.sol",
+          "line": 67,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ECDSA.toTypedDataHash(bytes32,bytes32)",
+          "kind": "library",
+          "label": "ECDSA.toTypedDataHash",
+          "contract": "ECDSA",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+          "line": 216,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ECDSA.tryRecover(bytes32,bytes)",
+          "kind": "internal",
+          "label": "ECDSA.tryRecover",
+          "contract": "ECDSA",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+          "line": 54,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": true,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ECDSA._throwError(RecoverError)",
+          "kind": "internal",
+          "label": "ECDSA._throwError",
+          "contract": "ECDSA",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+          "line": 20,
+          "visibility": "private",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorVotes.getVotes(address,uint256)",
+          "kind": "internal",
+          "label": "GovernorVotes.getVotes",
+          "contract": "GovernorVotes",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorVotes.sol",
+          "line": 24,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Timers.isUnset(Timestamp)",
+          "kind": "library",
+          "label": "Timers.isUnset",
+          "contract": "Timers",
+          "file": "contract/@openzeppelin/contracts/utils/Timers.sol",
+          "line": 25,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "SafeCast.toUint64(uint256)",
+          "kind": "library",
+          "label": "SafeCast.toUint64",
+          "contract": "SafeCast",
+          "file": "contract/@openzeppelin/contracts/utils/math/SafeCast.sol",
+          "line": 76,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSGovernor.votingDelay()",
+          "kind": "internal",
+          "label": "votingDelay",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 19,
+          "visibility": "public",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "ENSGovernor.votingPeriod()",
+          "kind": "internal",
+          "label": "votingPeriod",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 23,
+          "visibility": "public",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Timers.setDeadline(Timestamp,uint64)",
+          "kind": "library",
+          "label": "Timers.setDeadline",
+          "contract": "Timers",
+          "file": "contract/@openzeppelin/contracts/utils/Timers.sol",
+          "line": 17,
+          "visibility": "internal",
+          "mutability": "nonpayable",
+          "modifiers": [],
+          "writes": [
+            "timer"
+          ],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Governor.state(uint256)",
+          "kind": "internal",
+          "label": "Governor.state",
+          "contract": "Governor",
+          "file": "contract/@openzeppelin/contracts/governance/Governor.sol",
+          "line": 104,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 3,
+          "findings": []
+        },
+        {
+          "id": "sink:external:_timelock.isOperationDone",
+          "kind": "sink",
+          "sink": "external",
+          "label": "_timelock.isOperationDone()",
+          "value": false,
+          "fromParam": false,
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 57,
+          "findings": []
+        },
+        {
+          "id": "sink:external:_timelock.executeBatch",
+          "kind": "sink",
+          "sink": "external",
+          "label": "_timelock.executeBatch()",
+          "value": true,
+          "fromParam": false,
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
+          "line": 111,
+          "findings": []
+        },
+        {
+          "id": "EIP712._buildDomainSeparator(bytes32,bytes32,bytes32)",
+          "kind": "internal",
+          "label": "EIP712._buildDomainSeparator",
+          "contract": "EIP712",
+          "file": "contract/@openzeppelin/contracts/utils/cryptography/draft-EIP712.sol",
+          "line": 75,
+          "visibility": "private",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "sink:external:token.getPastVotes",
+          "kind": "sink",
+          "sink": "external",
+          "label": "token.getPastVotes()",
+          "value": false,
+          "fromParam": false,
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorVotes.sol",
+          "line": 25,
+          "findings": []
+        },
+        {
+          "id": "Timers.isPending(Timestamp)",
+          "kind": "library",
+          "label": "Timers.isPending",
+          "contract": "Timers",
+          "file": "contract/@openzeppelin/contracts/utils/Timers.sol",
+          "line": 33,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Timers.isExpired(Timestamp)",
+          "kind": "library",
+          "label": "Timers.isExpired",
+          "contract": "Timers",
+          "file": "contract/@openzeppelin/contracts/utils/Timers.sol",
+          "line": 37,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorCountingSimple._quorumReached(uint256)",
+          "kind": "internal",
+          "label": "GovernorCountingSimple._quorumReached",
+          "contract": "GovernorCountingSimple",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol",
+          "line": 66,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorCountingSimple._voteSucceeded(uint256)",
+          "kind": "internal",
+          "label": "GovernorCountingSimple._voteSucceeded",
+          "contract": "GovernorCountingSimple",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol",
+          "line": 75,
+          "visibility": "internal",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Timers.isStarted(Timestamp)",
+          "kind": "internal",
+          "label": "Timers.isStarted",
+          "contract": "Timers",
+          "file": "contract/@openzeppelin/contracts/utils/Timers.sol",
+          "line": 29,
+          "visibility": "internal",
+          "mutability": "pure",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "Governor.proposalSnapshot(uint256)",
+          "kind": "internal",
+          "label": "Governor.proposalSnapshot",
+          "contract": "Governor",
+          "file": "contract/@openzeppelin/contracts/governance/Governor.sol",
+          "line": 128,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 1,
+          "findings": []
+        },
+        {
+          "id": "ENSGovernor.quorum(uint256)",
+          "kind": "internal",
+          "label": "quorum",
+          "contract": "ENSGovernor",
+          "file": "contract/contracts/ENSGovernor.sol",
+          "line": 37,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "GovernorVotesQuorumFraction.quorum(uint256)",
+          "kind": "internal",
+          "label": "GovernorVotesQuorumFraction.quorum",
+          "contract": "GovernorVotesQuorumFraction",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol",
+          "line": 30,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        },
+        {
+          "id": "sink:external:token.getPastTotalSupply",
+          "kind": "sink",
+          "sink": "external",
+          "label": "token.getPastTotalSupply()",
+          "value": false,
+          "fromParam": false,
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol",
+          "line": 31,
+          "findings": []
+        },
+        {
+          "id": "GovernorVotesQuorumFraction.quorumNumerator()",
+          "kind": "internal",
+          "label": "GovernorVotesQuorumFraction.quorumNumerator",
+          "contract": "GovernorVotesQuorumFraction",
+          "file": "contract/@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol",
+          "line": 22,
+          "visibility": "public",
+          "mutability": "view",
+          "modifiers": [],
+          "writes": [],
+          "emits": [],
+          "assembly": false,
+          "implemented": true,
+          "external": 0,
+          "findings": []
+        }
+      ],
+      "edges": [
+        {
+          "from": "ENSGovernor.propose(address[],uint256[],bytes[],string)",
+          "to": "GovernorProposalThreshold.propose(address[],uint256[],bytes[],string)",
+          "kind": "super"
+        },
+        {
+          "from": "GovernorTimelockControl.queue(address[],uint256[],bytes[],bytes32)",
+          "to": "Governor.hashProposal(address[],uint256[],bytes[],bytes32)",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorTimelockControl.queue(address[],uint256[],bytes[],bytes32)",
+          "to": "ENSGovernor.state(uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorTimelockControl.queue(address[],uint256[],bytes[],bytes32)",
+          "to": "sink:external:_timelock.getMinDelay",
+          "kind": "external"
+        },
+        {
+          "from": "GovernorTimelockControl.queue(address[],uint256[],bytes[],bytes32)",
+          "to": "sink:external:_timelock.hashOperationBatch",
+          "kind": "external"
+        },
+        {
+          "from": "GovernorTimelockControl.queue(address[],uint256[],bytes[],bytes32)",
+          "to": "sink:external:_timelock.scheduleBatch",
+          "kind": "external"
+        },
+        {
+          "from": "GovernorTimelockControl.updateTimelock(TimelockController)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorTimelockControl.updateTimelock(TimelockController)",
+          "to": "ENSGovernor._executor()",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorTimelockControl.updateTimelock(TimelockController)",
+          "to": "GovernorTimelockControl._updateTimelock(TimelockController)",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorVotesQuorumFraction.updateQuorumNumerator(uint256)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorVotesQuorumFraction.updateQuorumNumerator(uint256)",
+          "to": "ENSGovernor._executor()",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorVotesQuorumFraction.updateQuorumNumerator(uint256)",
+          "to": "GovernorVotesQuorumFraction._updateQuorumNumerator(uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.execute(address[],uint256[],bytes[],bytes32)",
+          "to": "Governor.hashProposal(address[],uint256[],bytes[],bytes32)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.execute(address[],uint256[],bytes[],bytes32)",
+          "to": "ENSGovernor.state(uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.execute(address[],uint256[],bytes[],bytes32)",
+          "to": "ENSGovernor._execute(uint256,address[],uint256[],bytes[],bytes32)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.castVote(uint256,uint8)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.castVote(uint256,uint8)",
+          "to": "Governor._castVote(uint256,address,uint8,string)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.castVoteWithReason(uint256,uint8,string)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.castVoteWithReason(uint256,uint8,string)",
+          "to": "Governor._castVote(uint256,address,uint8,string)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)",
+          "to": "EIP712._hashTypedDataV4(bytes32)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)",
+          "to": "ECDSA.recover(bytes32,uint8,bytes32,bytes32)",
+          "kind": "library"
+        },
+        {
+          "from": "Governor.castVoteBySig(uint256,uint8,uint8,bytes32,bytes32)",
+          "to": "Governor._castVote(uint256,address,uint8,string)",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorProposalThreshold.propose(address[],uint256[],bytes[],string)",
+          "to": "ENSGovernor.getVotes(address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorProposalThreshold.propose(address[],uint256[],bytes[],string)",
+          "to": "ENSGovernor.proposalThreshold()",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorProposalThreshold.propose(address[],uint256[],bytes[],string)",
+          "to": "Governor.propose(address[],uint256[],bytes[],string)",
+          "kind": "super"
+        },
+        {
+          "from": "ENSGovernor.state(uint256)",
+          "to": "GovernorTimelockControl.state(uint256)",
+          "kind": "super"
+        },
+        {
+          "from": "ENSGovernor._executor()",
+          "to": "GovernorTimelockControl._executor()",
+          "kind": "super"
+        },
+        {
+          "from": "GovernorVotesQuorumFraction._updateQuorumNumerator(uint256)",
+          "to": "ENSGovernor.quorumDenominator()",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSGovernor._execute(uint256,address[],uint256[],bytes[],bytes32)",
+          "to": "GovernorTimelockControl._execute(uint256,address[],uint256[],bytes[],bytes32)",
+          "kind": "super"
+        },
+        {
+          "from": "Governor._castVote(uint256,address,uint8,string)",
+          "to": "ENSGovernor.state(uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor._castVote(uint256,address,uint8,string)",
+          "to": "Timers.getDeadline(Timestamp)",
+          "kind": "library"
+        },
+        {
+          "from": "Governor._castVote(uint256,address,uint8,string)",
+          "to": "ENSGovernor.getVotes(address,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor._castVote(uint256,address,uint8,string)",
+          "to": "GovernorCountingSimple._countVote(uint256,address,uint8,uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "EIP712._hashTypedDataV4(bytes32)",
+          "to": "EIP712._domainSeparatorV4()",
+          "kind": "internal"
+        },
+        {
+          "from": "EIP712._hashTypedDataV4(bytes32)",
+          "to": "ECDSA.toTypedDataHash(bytes32,bytes32)",
+          "kind": "library"
+        },
+        {
+          "from": "ECDSA.recover(bytes32,uint8,bytes32,bytes32)",
+          "to": "ECDSA.tryRecover(bytes32,bytes)",
+          "kind": "internal"
+        },
+        {
+          "from": "ECDSA.recover(bytes32,uint8,bytes32,bytes32)",
+          "to": "ECDSA._throwError(RecoverError)",
+          "kind": "internal"
+        },
+        {
+          "from": "ENSGovernor.getVotes(address,uint256)",
+          "to": "GovernorVotes.getVotes(address,uint256)",
+          "kind": "super"
+        },
+        {
+          "from": "Governor.propose(address[],uint256[],bytes[],string)",
+          "to": "Governor.hashProposal(address[],uint256[],bytes[],bytes32)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.propose(address[],uint256[],bytes[],string)",
+          "to": "Timers.isUnset(Timestamp)",
+          "kind": "library"
+        },
+        {
+          "from": "Governor.propose(address[],uint256[],bytes[],string)",
+          "to": "SafeCast.toUint64(uint256)",
+          "kind": "library"
+        },
+        {
+          "from": "Governor.propose(address[],uint256[],bytes[],string)",
+          "to": "ENSGovernor.votingDelay()",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.propose(address[],uint256[],bytes[],string)",
+          "to": "ENSGovernor.votingPeriod()",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.propose(address[],uint256[],bytes[],string)",
+          "to": "Timers.setDeadline(Timestamp,uint64)",
+          "kind": "library"
+        },
+        {
+          "from": "Governor.propose(address[],uint256[],bytes[],string)",
+          "to": "Context._msgSender()",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorTimelockControl.state(uint256)",
+          "to": "Governor.state(uint256)",
+          "kind": "super"
+        },
+        {
+          "from": "GovernorTimelockControl.state(uint256)",
+          "to": "sink:external:_timelock.isOperationDone",
+          "kind": "external"
+        },
+        {
+          "from": "GovernorTimelockControl._execute(uint256,address[],uint256[],bytes[],bytes32)",
+          "to": "sink:external:_timelock.executeBatch",
+          "kind": "external"
+        },
+        {
+          "from": "EIP712._domainSeparatorV4()",
+          "to": "EIP712._buildDomainSeparator(bytes32,bytes32,bytes32)",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorVotes.getVotes(address,uint256)",
+          "to": "sink:external:token.getPastVotes",
+          "kind": "external"
+        },
+        {
+          "from": "Governor.state(uint256)",
+          "to": "Timers.isPending(Timestamp)",
+          "kind": "library"
+        },
+        {
+          "from": "Governor.state(uint256)",
+          "to": "Timers.isExpired(Timestamp)",
+          "kind": "library"
+        },
+        {
+          "from": "Governor.state(uint256)",
+          "to": "GovernorCountingSimple._quorumReached(uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.state(uint256)",
+          "to": "GovernorCountingSimple._voteSucceeded(uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "Timers.isExpired(Timestamp)",
+          "to": "Timers.isStarted(Timestamp)",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorCountingSimple._quorumReached(uint256)",
+          "to": "Governor.proposalSnapshot(uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorCountingSimple._quorumReached(uint256)",
+          "to": "ENSGovernor.quorum(uint256)",
+          "kind": "internal"
+        },
+        {
+          "from": "Governor.proposalSnapshot(uint256)",
+          "to": "Timers.getDeadline(Timestamp)",
+          "kind": "library"
+        },
+        {
+          "from": "ENSGovernor.quorum(uint256)",
+          "to": "GovernorVotesQuorumFraction.quorum(uint256)",
+          "kind": "super"
+        },
+        {
+          "from": "GovernorVotesQuorumFraction.quorum(uint256)",
+          "to": "sink:external:token.getPastTotalSupply",
+          "kind": "external"
+        },
+        {
+          "from": "GovernorVotesQuorumFraction.quorum(uint256)",
+          "to": "GovernorVotesQuorumFraction.quorumNumerator()",
+          "kind": "internal"
+        },
+        {
+          "from": "GovernorVotesQuorumFraction.quorum(uint256)",
+          "to": "ENSGovernor.quorumDenominator()",
+          "kind": "internal"
+        }
+      ]
+    }
+  ],
+  "ai": null
+}
