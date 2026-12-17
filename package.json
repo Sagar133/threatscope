@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test test/detectors.test.mjs",
     "scan": "node src/cli.mjs",
-    "demo": "node src/cli.mjs https://github.com/OpenZeppelin/openzeppelin-contracts/tree/master/contracts --name oz-contracts && node src/cli.mjs https://github.com/OpenZeppelin/openzeppelin-community-contracts/tree/master/contracts --name oz-community-contracts && node src/cli.mjs https://github.com/OpenZeppelin/uniswap-hooks/tree/master/src --name oz-uniswap-hooks && node src/cli.mjs 1:0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72 --name ens-token && node src/cli.mjs 1:0x323A76393544d5ecca80cd6ef2A560C6a395b7E3 --name ens-governor && node src/cli.mjs test/fixtures/vulnerable --name fixtures-vulnerable --label \"Planted-bug fixtures\" && node src/index.mjs"
+    "demo": "node src/cli.mjs https://github.com/OpenZeppelin/openzeppelin-contracts/tree/master/contracts --name oz-contracts && node src/cli.mjs https://github.com/OpenZeppelin/openzeppelin-community-contracts/tree/master/contracts --name oz-community-contracts && node src/cli.mjs https://github.com/OpenZeppelin/uniswap-hooks/tree/master/src --name oz-uniswap-hooks && node src/cli.mjs 1:0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72 --name ens-token && node src/cli.mjs 1:0x323A76393544d5ecca80cd6ef2A560C6a395b7E3 --name ens-governor && node src/cli.mjs test/fixtures/vulnerable --name fixtures-vulnerable --label \"Planted-bug fixtures\" && node src/index.mjs",
+    "build": "node scripts/build-site.mjs"
   },
   "license": "MIT",
   "type": "module",
@@ -19,5 +20,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

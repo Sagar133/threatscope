@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>threatscope: audit your Solidity contract</title>
+<meta name="description" content="Free, open-source (MIT) first-pass security check for Solidity: paste code, a GitHub URL or a verified contract address and get a threat model, call graph, findings and a risk score. Runs in your browser.">
+<meta name="claude:search" content="A web tool for a first-pass security check of Solidity smart contracts. Users paste code, give a GitHub URL or a verified contract address, and get a risk score, threat model, call graph and findings in the browser. Tabs for running an audit, example reports on OpenZeppelin repositories, and how it works. Similar to an online static analyzer such as Slither.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1412);--ink:light-dark(#0f1a17,#e9f1ee);--mute:light-dark(#5a6b66,#9bb0aa);--line:light-dark(#dfe7e4,#22302c);--soft:light-dark(#f3f7f5,#121d1a);--field:light-dark(#fff,#0f1916);--g:#00463c;--g2:light-dark(#00463c,#5fd3a7);--lime:#e6f5c8;--coral:#ff6f59;--err:light-dark(#b3261e,#ff8a7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:8px}
+h3{font-size:18px;margin:22px 0 6px}
+p{margin:.45em 0}
+a{color:inherit}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--soft);padding:14px 16px;border-radius:8px;overflow:auto;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace}
+.band{padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--g);color:#fff;padding-block:22px clamp(28px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:clamp(22px,4vw,44px)}
+.brand{font:700 20px/1 "Inter Tight",sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.links{display:flex;gap:18px;font-size:15px}
+.links a{color:var(--lime);text-decoration:none}
+.links a:hover,.links a:focus-visible{text-decoration:underline}
+h1{font-size:clamp(32px,5vw,54px);font-weight:700;letter-spacing:-.02em;max-width:18ch}
+.lede{font-size:clamp(17px,1.6vw,19px);color:#dcece6;max-width:62ch;margin-top:14px}
+.notice{margin-top:24px;background:var(--lime);color:#123b32;border-radius:10px;padding:14px 18px;max-width:78ch;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
+.notice svg{margin-top:3px}
+.notice b{display:block}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto}
+[role=tab]{flex:none;font:600 15.5px/1 Inter,sans-serif;background:none;border:0;color:var(--mute);padding:16px 14px 14px;border-bottom:3px solid transparent;cursor:pointer}
+[role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--g2)}
+[role=tab]:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+main{padding-block:clamp(24px,4vw,44px)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;margin:0 0 18px;flex-wrap:wrap}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:8px 14px;border-radius:7px;font-weight:500;font-size:15px;color:var(--mute)}
+.seg input:checked+span{background:var(--g);color:#fff}
+.seg input:focus-visible+span{outline:2px solid var(--g2);outline-offset:1px}
+fieldset{border:0;padding:0;margin:0}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lbl{display:block;font-weight:600;margin-bottom:6px}
+textarea,input[type=text],input[type=url],select{width:100%;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+input[type=text],input[type=url],select{font-family:Inter,sans-serif;font-size:15.5px}
+textarea{min-height:340px;resize:vertical;tab-size:4}
+textarea:disabled{opacity:.6}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,14em);gap:12px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;font-size:14.5px;color:var(--mute)}
+.upl{position:relative;display:inline-block}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.upl span{display:inline-block;border:1px solid var(--line);border-radius:7px;padding:6px 12px;color:var(--ink);font-weight:500}
+.upl input:focus-visible+span{outline:2px solid var(--g2);outline-offset:2px}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--g2);text-decoration:underline;cursor:pointer}
+.chip{display:inline-block;background:var(--soft);border-radius:99px;padding:2px 10px;font:13px "JetBrains Mono",monospace;margin:2px 4px 2px 0}
+#files{margin-top:8px}
+.hint{color:var(--mute);font-size:14px;margin-top:8px;max-width:75ch}
+.go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px}
+.btn{display:inline-block;background:var(--g);color:#fff;border:0;border-radius:8px;padding:12px 20px;font:600 16px/1 Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}
+.btn:disabled{opacity:.55;cursor:progress}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);padding:11px 16px;font-size:15px}
+.status{color:var(--mute);font-size:15px}
+.status.err{color:var(--err);font-weight:500}
+#result{margin-top:34px;border-top:1px solid var(--line);padding-top:26px}
+#summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 20px;align-items:start}
+#summary strong{display:block;font-size:19px}
+#summary small{color:var(--mute);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.note{color:var(--mute);font-size:14px;max-width:70ch}
+.sc{font:700 34px/1 "Inter Tight",sans-serif;width:68px;height:68px;display:grid;place-items:center;border-radius:12px;background:var(--lime);color:var(--g)}
+.sc.gC,.sc.gD,.sc.gF{background:var(--coral);color:#2a0700}
+.sev{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sev i{font-style:normal;font-weight:600;font-size:13.5px;min-width:34px;text-align:center;padding:2px 9px;border-radius:99px}
+.H{background:var(--coral);color:#2a0700}.M{background:light-dark(#ffd9a8,#6b4210);color:light-dark(#5a3000,#ffe1b8)}.L{background:light-dark(#e6f5c8,#2b3d18);color:light-dark(#2f4a00,#dff0bf)}
+#frame{width:100%;height:82vh;border:1px solid var(--line);border-radius:10px;margin-top:20px;background:#fff}
+.list .row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:2px 18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.list .row:hover strong,.list .row:focus-visible strong{text-decoration:underline}
+.list strong{display:block;font-size:18px}
+.list small{color:var(--mute);font-size:14px}
+.list .sev{margin:0}
+.legend{color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 48px}
+ol.steps{padding-left:1.3em}
+ol.steps li{margin:.5em 0}
+ul{padding-left:1.2em}
+li{margin:.3em 0}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:24px 40px}
+@media(max-width:720px){.row2,.cols{grid-template-columns:minmax(0,1fr)}#summary{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}.list .row{grid-template-columns:56px minmax(0,1fr)}.list .sev{grid-column:2}.sc{width:56px;height:56px;font-size:28px}textarea{min-height:260px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e6f5c8" stroke-width="2" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>threatscope</span>
+    <span class="links"><a href="https://github.com/Sagar133/threatscope">Source on GitHub</a><a href="https://github.com/Sagar133/threatscope/blob/main/LICENSE">MIT license</a></span>
+  </div>
+  <h1>Audit your Solidity contract</h1>
+  <p class="lede">Paste a contract, a GitHub repository or a verified contract address. In a few seconds you get a threat model, a function call graph, findings ranked by severity and a 0–100 risk score.</p>
+  <div class="notice" role="note">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
+    <div><b>A first check, not an audit.</b>threatscope is a free, open-source static analyzer under the MIT license. Use it to find leads early, then have the code reviewed by people. It does not replace a manual review or a professional audit.</div>
+  </div>
+</div></header>
+
+<nav class="tabs band" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" id="tab-audit" data-tab="audit" aria-controls="panel-audit">Audit your contract</button>
+  <button role="tab" id="tab-examples" data-tab="examples" aria-controls="panel-examples">Example reports (<!--COUNT-->)</button>
+  <button role="tab" id="tab-how" data-tab="how" aria-controls="panel-how">How it works</button>
+</div></nav>
+
+<main class="band"><div class="wrap">
+
+<section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit">
+  <form id="form" novalidate>
+    <fieldset class="seg">
+      <legend>What to audit</legend>
+      <label><input type="radio" name="mode" value="paste" checked><span>Paste code</span></label>
+      <label><input type="radio" name="mode" value="github"><span>GitHub repository</span></label>
+      <label><input type="radio" name="mode" value="verified"><span>Verified contract</span></label>
+    </fieldset>
+
+    <div id="src-paste">
+      <label class="lbl" for="code">Solidity code</label>
+      <textarea id="code" spellcheck="false" autocomplete="off" placeholder="// SPDX-License-Identifier: MIT&#10;pragma solidity ^0.8.24;&#10;&#10;import {Ownable} from &quot;@openzeppelin/contracts/access/Ownable.sol&quot;;&#10;&#10;contract Vault is Ownable { ... }"></textarea>
+      <div class="tools">
+        <label class="upl"><input type="file" id="upload" accept=".sol" multiple aria-label="Upload Solidity files"><span>Upload .sol files</span></label>
+        <span>Try an example: <button type="button" class="link" id="exVuln">vulnerable sample</button> · <button type="button" class="link" id="exToken">OpenZeppelin token</button></span>
+      </div>
+      <div id="files"></div>
+      <p class="hint">Your code is analyzed in your browser and is never uploaded. Imports from OpenZeppelin, Solady and Solmate are downloaded from GitHub so inherited checks resolve.</p>
+    </div>
+
+    <div id="src-github" hidden>
+      <label class="lbl" for="gh">Public GitHub URL</label>
+      <input type="url" id="gh" placeholder="https://github.com/OpenZeppelin/openzeppelin-contracts/tree/master/contracts/access" autocomplete="off">
+      <p class="hint">A repository, a folder (<code>/tree/branch/path</code>) or one file (<code>/blob/branch/file.sol</code>). Tests, mocks, scripts and <code>lib/</code> are skipped. Up to 600 files; for bigger codebases use the command-line tool.</p>
+    </div>
+
+    <div id="src-verified" hidden>
+      <div class="row2">
+        <div><label class="lbl" for="addr">Contract address or explorer link</label>
+          <input type="text" id="addr" placeholder="0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72" autocomplete="off" spellcheck="false"></div>
+        <div><label class="lbl" for="chain">Chain</label>
+          <select id="chain">
+            <option value="1">Ethereum</option><option value="8453">Base</option><option value="42161">Arbitrum One</option><option value="10">OP Mainnet</option><option value="137">Polygon</option><option value="56">BNB Chain</option><option value="43114">Avalanche C-Chain</option><option value="100">Gnosis</option><option value="59144">Linea</option><option value="534352">Scroll</option><option value="11155111">Sepolia</option><option value="17000">Holesky</option>
+          </select></div>
+      </div>
+      <p class="hint">Source code comes from <a href="https://sourcify.dev">Sourcify</a>. Proxies are followed to their implementation. An explorer link such as <code>basescan.org/address/0x…</code> picks the chain for you.</p>
+    </div>
+
+    <div class="go">
+      <button class="btn" id="run" type="submit">Run audit</button>
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+
+  <div id="result" hidden>
+    <div id="summary"></div>
+    <iframe id="frame" title="Audit report" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>
+</section>
+
+<section id="panel-examples" role="tabpanel" aria-labelledby="tab-examples" hidden>
+  <h2>Example reports</h2>
+  <p style="max-width:70ch">Reports from running threatscope on OpenZeppelin repositories, two verified ENS contracts on Ethereum, a settlement contract of mine, and a set of deliberately vulnerable contracts that show what failing looks like. I checked the OpenZeppelin findings by hand; the <a href="https://github.com/Sagar133/threatscope#results">README</a> explains each one.</p>
+  <p class="legend">Score · target · High / Medium / Low findings</p>
+  <div class="list">
+<!--EXAMPLES-->
+  </div>
+</section>
+
+<section id="panel-how" role="tabpanel" aria-labelledby="tab-how" hidden>
+  <div class="cols">
+    <div>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><b>Collect the code.</b> Pasted or uploaded files, a public GitHub repository, or a contract verified on Sourcify. Library imports are fetched so inheritance resolves.</li>
+        <li><b>Parse it.</b> Every contract, modifier, function and state variable, without compiling.</li>
+        <li><b>Build call paths.</b> Inheritance order, virtual and <code>super</code> calls, modifiers and library calls are flattened into one trace per public function.</li>
+        <li><b>Work out who can call what.</b> Each entry point gets a gate: anyone, the caller's own funds, a signature, a vote or schedule, a trusted contract, an initializer, or a privileged role.</li>
+        <li><b>Run detectors</b> along each trace. A risky pattern weighs more when anyone can reach it.</li>
+        <li><b>Model threats and score.</b> Assets at risk, actors, trust boundaries and STRIDE threats, then a 0–100 score with a breakdown by category.</li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="margin-top:0">What it looks for</h3>
+      <ul>
+        <li>Reentrancy (external call before state is updated)</li>
+        <li>Unprotected initializers and upgrades</li>
+        <li><code>delegatecall</code> and arbitrary calls with user input</li>
+        <li>Unchecked low-level calls and ERC-20 return values</li>
+        <li>Signatures that can be replayed, raw <code>ecrecover</code></li>
+        <li>Stale oracle prices, <code>msg.value</code> in loops, unbounded loops</li>
+        <li><code>tx.origin</code> auth, weak randomness, <code>selfdestruct</code></li>
+        <li>Locked ether, missing zero-address checks and events, admin power</li>
+      </ul>
+      <h3>Limits</h3>
+      <p>It reads source without compiling and does not tell branches apart, so some findings are false positives and some bugs are missed: logic errors, economic attacks and anything that depends on how contracts are deployed. Treat the output as a first check.</p>
+      <h3>Open source</h3>
+      <p>MIT licensed. The same engine runs as a command-line tool, with Markdown and JSON output for CI:</p>
+      <pre>git clone https://github.com/Sagar133/threatscope
+cd threatscope &amp;&amp; npm install
+node src/cli.mjs https://github.com/owner/repo/tree/main/src</pre>
+    </div>
+  </div>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">
+  threatscope is an independent open-source project under the <a href="https://github.com/Sagar133/threatscope/blob/main/LICENSE">MIT license</a>, provided as is, without warranty. Results are a first check, not a security audit. Reports on third-party code are not endorsed by the code's authors.
+</div></footer>
+<script type="module" src="assets/main.js"></script>
+</body>
+</html>

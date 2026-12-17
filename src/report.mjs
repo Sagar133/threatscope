@@ -386,7 +386,7 @@ footer a{color:var(--lime)}
   <p id="methodText" style="max-width:80ch"></p>
   <p style="max-width:80ch">${esc(LIMITATIONS)}</p>
   <p id="gen"></p>
-  <p>threatscope is an independent tool; reports on third-party code are automated leads, not audits, and are not endorsed by the code's authors.</p>
+  <p>threatscope is an independent, open-source tool (<a href="https://github.com/Sagar133/threatscope">MIT license</a>). Treat this report as a first check before a manual review or a professional audit, not as a replacement for one. Reports on third-party code are automated leads, not audits, and are not endorsed by the code's authors.</p>
 </div></footer>
 
 <script type="application/json" id="data">${data}</script>

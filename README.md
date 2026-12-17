@@ -1,5 +1,13 @@
 # threatscope
 
+**Try it in your browser: https://sagar133.github.io/threatscope/** — paste a contract, a GitHub URL
+or a verified contract address and get the report in seconds. Pasted code is analyzed in the
+browser and never uploaded.
+
+> **A first check, not an audit.** threatscope is a free, open-source static analyzer
+> ([MIT license](LICENSE)). Use it to find leads early, then have the code reviewed by people. It
+> does not replace a manual review or a professional audit.
+
 Point it at a public GitHub repo or a verified contract address. It pulls the Solidity, builds an
 inheritance-aware model of every contract, and writes a report with:
 
@@ -29,9 +37,24 @@ URLs (Etherscan family), `[chainId:]0xaddress`, or a local directory. Verified s
 Sourcify, or from Etherscan v2 when `ETHERSCAN_API_KEY` is set. Proxies are followed to their
 implementation. Fetched code is parsed only, never compiled or run.
 
+### In the browser
+
+The [web page](https://sagar133.github.io/threatscope/) runs the same engine in a Web Worker, with
+three inputs:
+
+- **Paste code** or upload `.sol` files. Imports from `@openzeppelin/contracts` (v5.7.0, falling
+  back to v4.9.6 for older paths), `@openzeppelin/contracts-upgradeable`, Solady and Solmate are
+  fetched from GitHub so inherited gates resolve. Other imports are listed as missing.
+- **GitHub repository**: a repo, folder or file URL, read through the GitHub API (up to 600 files;
+  anonymous visitors get 60 API requests an hour, and a scan uses three).
+- **Verified contract**: an address, `chainId:0x…` or explorer link, from Sourcify, following proxies.
+
+`npm run build` writes the site to `dist/` (esbuild bundle plus the example reports); GitHub Actions
+publishes it on every push to `main`.
+
 ## Results
 
-Run on 2026-12-16. **Browse the reports: https://sagar133.github.io/threatscope/** (source in [`reports/`](reports/)).
+Run on 2026-12-16. **Browse the reports: https://sagar133.github.io/threatscope/#examples** (source in [`reports/`](reports/)).
 
 | Target | Commit / source | LOC | Score | H / M / L | Medium+ residual threats |
 |---|---|---|---|---|---|
@@ -70,7 +93,7 @@ fetch ──▶ parse ──▶ model ──▶ linearize & resolve ──▶ fl
 
 1. **Fetch** (`src/fetch.mjs`): shallow `git clone` (submodules fetched on demand for
    dependencies), or Sourcify / Etherscan source sets. Tests, mocks and scripts are excluded.
-2. **Model** (`src/model.mjs`): `@solidity-parser/parser` in tolerant mode, so repos need not
+2. **Model** (`src/parse.mjs`): `@solidity-parser/parser` in tolerant mode, so repos need not
    compile. Each function body becomes an ordered list of ops: internal/super/library/external/
    low-level calls, state writes (including through `storage` pointers and ERC-7201 namespaced
    structs), checks, emits, loops, assembly. Dependency files are parsed only when an in-scope
@@ -126,15 +149,24 @@ the reports in this folder.
 ## Layout
 
 ```
-src/cli.mjs       entry point, orchestration
-src/fetch.mjs     GitHub / Sourcify / Etherscan acquisition
-src/model.mjs     parsing and per-function op lists
+src/cli.mjs       command-line entry point
+src/fetch.mjs     GitHub / Sourcify / Etherscan acquisition (Node)
+src/parse.mjs     parsing and per-function op lists (no filesystem: Node and browser)
+src/model.mjs     reads files from disk into parse.mjs
+src/pipeline.mjs  model -> analysis -> threat model -> score -> report object
 src/analyze.mjs   linearization, resolution, flattening, gates, detectors
 src/threat.mjs    features, assets, actors, boundaries, STRIDE, scoring
 src/report.mjs    call graphs, Markdown, HTML
 src/ai.mjs        optional Claude triage
 src/index.mjs     reports/index.html
+web/              browser page, Web Worker, browser-side GitHub / Sourcify / import fetching
+scripts/          site build (dist/)
 test/             planted-bug fixtures, safe twins, node:test suite
 ```
 
 `npm test` runs the fixture suite. `npm run demo` regenerates every report in `reports/`.
+`npm run build` builds the web page into `dist/`.
+
+## License
+
+[MIT](LICENSE). Provided as is, without warranty; results are a first check, not a security audit.

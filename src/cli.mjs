@@ -17,9 +17,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { classifyTarget, acquire, listSol } from "./fetch.mjs";
 import { loadProject } from "./model.mjs";
-import { analyze } from "./analyze.mjs";
-import { buildThreatModel, score } from "./threat.mjs";
-import { renderHtml, renderMarkdown, buildGraphs } from "./report.mjs";
+import { buildReport } from "./pipeline.mjs";
+import { renderHtml, renderMarkdown } from "./report.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(here, "..");
@@ -54,37 +53,11 @@ export async function run(input, opts = {}) {
   const isDep = target.kind === "verified" ? depMarker : () => false;
 
   const model = loadProject(src.files, src.root, depFiles, isDep);
-  const analysis = analyze(model, opts);
-  const threat = buildThreatModel(model, analysis, src);
-  const scores = score(analysis, threat, model.loc);
-  const graphs = buildGraphs(model, analysis, src);
-  let ai = null;
+  const { report, analysis, threat, scores } = buildReport(model, { input, label: src.label, meta: src.meta, src, opts, t0 });
   if (opts.ai) {
     const { aiTriage } = await import("./ai.mjs");
-    ai = await aiTriage({ model, analysis, threat, scores, src });
+    report.ai = await aiTriage({ model, analysis, threat, scores, src });
   }
-  const report = {
-    tool: { name: "threatscope", version: "0.1.0" },
-    generatedAt: new Date().toISOString(),
-    target: { input, label: src.label, ...src.meta },
-    stats: {
-      files: model.files.length,
-      depFilesResolved: model.depFiles.length,
-      loc: model.loc,
-      contracts: analysis.results.length,
-      leafContracts: analysis.results.filter((r) => r.leaf && !r.isLibrary).length,
-      libraries: analysis.results.filter((r) => r.isLibrary).length,
-      entryPoints: analysis.results.filter((r) => r.leaf).reduce((n, r) => n + r.entries.filter((e) => !e.isView).length, 0),
-      parseErrors: model.errors,
-      unresolvedBases: analysis.missingBases,
-      seconds: (Date.now() - t0) / 1000,
-    },
-    scores,
-    threat,
-    findings: analysis.findings.map(stripFinding),
-    graphs,
-    ai,
-  };
   return report;
 }
 
@@ -112,11 +85,6 @@ function collectDepsNoFetch(root) {
     if (fs.existsSync(p)) out.push(...listSol(p));
   }
   return out;
-}
-
-function stripFinding(f) {
-  const { originId, ...rest } = f;
-  return rest;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
