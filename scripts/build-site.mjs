@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { renderHtml } from "../src/report.mjs";
-import { loadIncidents, incidentRow, incidentPage, writingRow } from "./incidents.mjs";
+import { loadIncidents, parsePage, incidentRow, incidentPage, articlePage, writingRow } from "./incidents.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "dist");
@@ -44,6 +44,8 @@ const tpl = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
 const incidents = loadIncidents(path.join(root, "incidents"));
 const writing = JSON.parse(fs.readFileSync(path.join(root, "incidents/writing.json"), "utf8")).sort((a, b) => b.date.localeCompare(a.date));
 const css = tpl.match(/<style>([\s\S]*?)<\/style>/)[1];
+const quantum = parsePage("quantum.md", fs.readFileSync(path.join(root, "pages/quantum.md"), "utf8"));
+fs.writeFileSync(path.join(out, "quantum.html"), articlePage(quantum, css, { up: "./", url: "quantum.html", source: "pages/quantum.md", description: "What is confirmed, what is only reported and what is unknown, with each major chain's status and what a reviewer should check." }));
 fs.mkdirSync(path.join(out, "hacks"));
 for (const i of incidents) fs.writeFileSync(path.join(out, "hacks", i.slug + ".html"), incidentPage(i, css));
 fs.writeFileSync(path.join(out, "index.html"), tpl.replace("<!--HACKCOUNT-->", String(incidents.length)).replace("<!--HACKS-->", () => incidents.map(incidentRow).join("\n")).replace("<!--WRITING-->", () => writing.map(writingRow).join("")).replace("<!--EXAMPLES-->", exampleRows).replace("<!--COUNT-->", String(rows.length)));

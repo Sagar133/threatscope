@@ -25,6 +25,11 @@ RPC_URL=https://your-archive-node npm run verify:incidents
 The analyses were researched and drafted with AI assistance. To add one, copy the structure of a file
 in `incidents/`; to add a post, edit `incidents/writing.json`. There is no exploit code here.
 
+## Quantum threat
+
+[What is happening with the quantum threat to blockchains](pages/quantum.md): what is confirmed, what is
+only reported, where each chain stands and what a reviewer should check. Updated 30 December 2026.
+
 ## The scanner
 
 **[Try it in your browser](https://sagar133.github.io/threatscope/#audit)** — paste a contract, a GitHub URL
@@ -188,6 +193,7 @@ src/ai.mjs        optional Claude triage
 src/index.mjs     reports/index.html
 web/              browser page, Web Worker, browser-side GitHub / Sourcify / import fetching
 scripts/          site build (dist/), incident pages and the on-chain fact checker
+pages/            the quantum threat page
 incidents/        hack analyses and the list of posts
 test/             planted-bug fixtures, safe twins, node:test suite
 ```
