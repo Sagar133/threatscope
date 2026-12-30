@@ -1,0 +1,7 @@
+[
+  {"date":"2026-12-28","where":"X","title":"A formal proof that still passed after I deleted the overflow check","url":"https://x.com/sagarbehara_dev/status/2137577247053910301"},
+  {"date":"2026-12-29","where":"X","title":"A demo's attack was blocked for the wrong reason: revoked session, not spending limit","url":"https://x.com/sagarbehara_dev/status/2137762966506479739"},
+  {"date":"2026-12-24","where":"X","title":"Moving accounts, not just validators, to post-quantum signatures","url":"https://x.com/sagarbehara_dev/status/2135825684572537236"},
+  {"date":"2026-12-30","where":"GitHub","title":"MiniSettler: a generic action can leave a standing allowance","url":"https://github.com/Sagar133/0x/blob/main/security/01-minisettler-standing-allowance.md"},
+  {"date":"2026-12-30","where":"GitHub","title":"MulDiv: why a Halmos proof missed a deleted check","url":"https://github.com/Sagar133/0x/blob/main/security/02-halmos-proof-skipped-overflow.md"}
+]

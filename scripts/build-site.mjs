@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { renderHtml } from "../src/report.mjs";
+import { loadIncidents, incidentRow, incidentPage, writingRow } from "./incidents.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "dist");
@@ -40,7 +41,12 @@ const exampleRows = rows.map(({ name, r }) => {
 }).join("\n");
 
 const tpl = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
-fs.writeFileSync(path.join(out, "index.html"), tpl.replace("<!--EXAMPLES-->", exampleRows).replace("<!--COUNT-->", String(rows.length)));
+const incidents = loadIncidents(path.join(root, "incidents"));
+const writing = JSON.parse(fs.readFileSync(path.join(root, "incidents/writing.json"), "utf8")).sort((a, b) => b.date.localeCompare(a.date));
+const css = tpl.match(/<style>([\s\S]*?)<\/style>/)[1];
+fs.mkdirSync(path.join(out, "hacks"));
+for (const i of incidents) fs.writeFileSync(path.join(out, "hacks", i.slug + ".html"), incidentPage(i, css));
+fs.writeFileSync(path.join(out, "index.html"), tpl.replace("<!--HACKCOUNT-->", String(incidents.length)).replace("<!--HACKS-->", () => incidents.map(incidentRow).join("\n")).replace("<!--WRITING-->", () => writing.map(writingRow).join("")).replace("<!--EXAMPLES-->", exampleRows).replace("<!--COUNT-->", String(rows.length)));
 fs.copyFileSync(path.join(root, "LICENSE"), path.join(out, "LICENSE.txt"));
 const kb = (f) => (fs.statSync(path.join(out, f)).size / 1024).toFixed(0) + " KB";
-console.log(`dist: index.html, assets/main.js ${kb("assets/main.js")}, assets/worker.js ${kb("assets/worker.js")}, ${rows.length} reports`);
+console.log(`dist: index.html, assets/main.js ${kb("assets/main.js")}, assets/worker.js ${kb("assets/worker.js")}, ${rows.length} reports, ${incidents.length} hack analyses`);

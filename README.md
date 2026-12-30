@@ -1,6 +1,33 @@
 # threatscope
 
-**Try it in your browser: https://sagar133.github.io/threatscope/** — paste a contract, a GitHub URL
+**Read it: https://sagar133.github.io/threatscope/**
+
+How the biggest blockchain hacks worked, traced through their transactions, plus a first-pass
+security scanner for Solidity.
+
+## Hack analyses
+
+| Hack | Reported loss | What broke |
+|---|---|---|
+| [Binance, October 2026](incidents/binance-2026.md) | about $6.34B | A signer authorized an EIP-7702 delegation |
+| [KelpDAO, April 2026](incidents/kelpdao-2026.md) | about $292M | One bridge verifier, one false message |
+| [Bybit, February 2025](incidents/bybit-2025.md) | about $1.5B | A blind-signed delegatecall replaced the wallet's code |
+| [Euler, March 2023](incidents/euler-2023.md) | about $197M, recovered | A function skipped the solvency check |
+| [Nomad, August 2022](incidents/nomad-2022.md) | about $190M | Zero was accepted as a proven root |
+
+Each one lists the transactions, the chain state before and after, the rule that broke, what to check
+in a review, and what I did not verify. Re-check the on-chain figures against an archive node:
+
+```bash
+RPC_URL=https://your-archive-node npm run verify:incidents
+```
+
+The analyses were researched and drafted with AI assistance. To add one, copy the structure of a file
+in `incidents/`; to add a post, edit `incidents/writing.json`. There is no exploit code here.
+
+## The scanner
+
+**[Try it in your browser](https://sagar133.github.io/threatscope/#audit)** — paste a contract, a GitHub URL
 or a verified contract address and get the report in seconds. Pasted code is analyzed in the
 browser and never uploaded.
 
@@ -160,7 +187,8 @@ src/report.mjs    call graphs, Markdown, HTML
 src/ai.mjs        optional Claude triage
 src/index.mjs     reports/index.html
 web/              browser page, Web Worker, browser-side GitHub / Sourcify / import fetching
-scripts/          site build (dist/)
+scripts/          site build (dist/), incident pages and the on-chain fact checker
+incidents/        hack analyses and the list of posts
 test/             planted-bug fixtures, safe twins, node:test suite
 ```
 

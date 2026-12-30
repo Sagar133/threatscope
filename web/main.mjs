@@ -5,9 +5,9 @@ const $ = (id) => document.getElementById(id);
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // ---------- tabs (hash-addressable) ----------
-const TABS = ["audit", "examples", "how"];
+const TABS = ["hacks", "audit", "examples", "how"];
 function showTab(name, focus) {
-  if (!TABS.includes(name)) name = "audit";
+  if (!TABS.includes(name)) name = "hacks";
   for (const t of TABS) {
     const on = t === name;
     $("tab-" + t).setAttribute("aria-selected", on);

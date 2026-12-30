@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>threatscope: audit your Solidity contract</title>
-<meta name="description" content="Free, open-source (MIT) first-pass security check for Solidity: paste code, a GitHub URL or a verified contract address and get a threat model, call graph, findings and a risk score. Runs in your browser.">
-<meta name="claude:search" content="A web tool for a first-pass security check of Solidity smart contracts. Users paste code, give a GitHub URL or a verified contract address, and get a risk score, threat model, call graph and findings in the browser. Tabs for running an audit, example reports on OpenZeppelin repositories, and how it works. Similar to an online static analyzer such as Slither.">
+<title>threatscope: how the biggest blockchain hacks worked</title>
+<meta name="description" content="Analyses of the biggest blockchain hacks with transaction hashes and before-and-after chain state, plus a free, open-source first-pass security scanner for Solidity.">
+<meta name="claude:search" content="Analyses of major blockchain hacks (Binance, Bybit, KelpDAO, Euler, Nomad) with transaction evidence, and a web tool for a first-pass security check of Solidity smart contracts. Users paste code, give a GitHub URL or a verified contract address, and get a risk score, threat model, call graph and findings in the browser. Tabs for hack analyses, running an audit, example reports on OpenZeppelin repositories, and how it works. Similar to an online static analyzer such as Slither.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -94,8 +94,16 @@ ol.steps{padding-left:1.3em}
 ol.steps li{margin:.5em 0}
 ul{padding-left:1.2em}
 li{margin:.3em 0}
+.hack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,17em);gap:6px 28px;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.hack strong{display:block;font-size:19px;line-height:1.3}.hack:hover strong,.hack:focus-visible strong{text-decoration:underline}
+.hack small,li small{color:var(--mute);font-size:14px}.hack b{font-weight:500;font-size:15px}
+h1.long{font-size:clamp(28px,4vw,44px);max-width:26ch}
+.facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin:24px 0 0}.facts dt{color:var(--lime);font-size:14px}.facts dd{margin:0;max-width:34ch}
+.prose{max-width:780px}.prose h2{margin:36px 0 10px}.prose h2:first-child{margin-top:0}.prose p{margin:.8em 0}
+.prose pre code{background:none;padding:0}.tw{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}td a{white-space:nowrap}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:24px 40px}
-@media(max-width:720px){.row2,.cols{grid-template-columns:minmax(0,1fr)}#summary{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}.list .row{grid-template-columns:56px minmax(0,1fr)}.list .sev{grid-column:2}.sc{width:56px;height:56px;font-size:28px}textarea{min-height:260px}}
+@media(max-width:720px){.hack{grid-template-columns:minmax(0,1fr)}table{min-width:560px}.row2,.cols{grid-template-columns:minmax(0,1fr)}#summary{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}.list .row{grid-template-columns:56px minmax(0,1fr)}.list .sev{grid-column:2}.sc{width:56px;height:56px;font-size:28px}textarea{min-height:260px}}
 </style>
 </head>
 <body>
@@ -104,15 +112,12 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
     <span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e6f5c8" stroke-width="2" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>threatscope</span>
     <span class="links"><a href="https://github.com/Sagar133/threatscope">Source on GitHub</a><a href="https://github.com/Sagar133/threatscope/blob/main/LICENSE">MIT license</a></span>
   </div>
-  <h1>Audit your Solidity contract</h1>
-  <p class="lede">Paste a contract, a GitHub repository or a verified contract address. In a few seconds you get a threat model, a function call graph, findings ranked by severity and a 0–100 risk score.</p>
-  <div class="notice" role="note">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
-    <div><b>A first check, not an audit.</b>threatscope is a free, open-source static analyzer under the MIT license. Use it to find leads early, then have the code reviewed by people. It does not replace a manual review or a professional audit.</div>
-  </div>
+  <h1>How the biggest blockchain hacks worked</h1>
+  <p class="lede">Each analysis follows the transactions, checks the chain state before and after, names the rule that broke and says what a reviewer should look for. There is also a scanner for your own Solidity.</p>
 </div></header>
 
 <nav class="tabs band" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" id="tab-hacks" data-tab="hacks" aria-controls="panel-hacks">Hack analyses (<!--HACKCOUNT-->)</button>
   <button role="tab" id="tab-audit" data-tab="audit" aria-controls="panel-audit">Audit your contract</button>
   <button role="tab" id="tab-examples" data-tab="examples" aria-controls="panel-examples">Example reports (<!--COUNT-->)</button>
   <button role="tab" id="tab-how" data-tab="how" aria-controls="panel-how">How it works</button>
@@ -120,7 +125,20 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 
 <main class="band"><div class="wrap">
 
-<section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit">
+<section id="panel-hacks" role="tabpanel" aria-labelledby="tab-hacks">
+  <h2>Hack analyses</h2>
+  <p class="note">Every transaction, balance and storage value quoted from Ethereum was checked against an archive node. Each page also lists what I did not verify.</p>
+<!--HACKS-->
+  <h2 style="margin-top:40px">More of my security writing</h2>
+  <ul><!--WRITING--></ul>
+  <p>Follow new posts on <a href="https://x.com/sagarbehara_dev">X</a>. My audits, fixes and tools are on my <a href="https://sagarbehara.com/security/">security page</a>.</p>
+</section>
+
+<section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+  <div class="notice" role="note" style="margin:0 0 24px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
+    <div><b>A first check, not an audit.</b>threatscope is a free, open-source static analyzer under the MIT license. Use it to find leads early, then have the code reviewed by people. It does not replace a manual review or a professional audit.</div>
+  </div>
   <form id="form" novalidate>
     <fieldset class="seg">
       <legend>What to audit</legend>
