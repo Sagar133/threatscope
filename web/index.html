@@ -102,8 +102,10 @@ h1.long{font-size:clamp(28px,4vw,44px);max-width:26ch}
 .prose{max-width:780px}.prose h2{margin:36px 0 10px}.prose h2:first-child{margin-top:0}.prose p{margin:.8em 0}
 .prose pre code{background:none;padding:0}.tw{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}td a{white-space:nowrap}
+.nets{list-style:none;padding:0;margin:18px 0 0}.nets li{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}.nets .del{border:1px solid var(--line);border-left:4px solid var(--coral);border-radius:8px;padding:12px 18px;margin-bottom:12px}
+.nets summary{cursor:pointer;font-weight:600;padding:8px 0}.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;margin:10px 0}.cmd pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#dresult{margin-top:28px;scroll-margin-top:70px}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:24px 40px}
-@media(max-width:720px){.hack{grid-template-columns:minmax(0,1fr)}table{min-width:560px}.row2,.cols{grid-template-columns:minmax(0,1fr)}#summary{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}.list .row{grid-template-columns:56px minmax(0,1fr)}.list .sev{grid-column:2}.sc{width:56px;height:56px;font-size:28px}textarea{min-height:260px}}
+@media(max-width:720px){.cmd{grid-template-columns:minmax(0,1fr)}.cmd .btn{justify-self:start}.nets .del table{min-width:0}.hack{grid-template-columns:minmax(0,1fr)}table{min-width:560px}.row2,.cols{grid-template-columns:minmax(0,1fr)}#summary{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}.list .row{grid-template-columns:56px minmax(0,1fr)}.list .sev{grid-column:2}.sc{width:56px;height:56px;font-size:28px}textarea{min-height:260px}}
 </style>
 </head>
 <body>
@@ -119,6 +121,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 <nav class="tabs band" aria-label="Sections"><div class="wrap" role="tablist">
   <button role="tab" id="tab-hacks" data-tab="hacks" aria-controls="panel-hacks">Hack analyses (<!--HACKCOUNT-->)</button>
   <button role="tab" id="tab-audit" data-tab="audit" aria-controls="panel-audit">Audit your contract</button>
+  <button role="tab" id="tab-delegation" data-tab="delegation" aria-controls="panel-delegation">EIP-7702 check</button>
   <button role="tab" id="tab-examples" data-tab="examples" aria-controls="panel-examples">Example reports (<!--COUNT-->)</button>
   <button role="tab" id="tab-how" data-tab="how" aria-controls="panel-how">How it works</button>
 </div></nav>
@@ -187,6 +190,22 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
   <div id="result" hidden>
     <div id="summary"></div>
     <iframe id="frame" title="Audit report" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>
+</section>
+
+<section id="panel-delegation" role="tabpanel" aria-labelledby="tab-delegation" hidden>
+  <h2>Has your wallet delegated its code?</h2>
+  <p style="max-width:70ch">With EIP-7702, a normal wallet can hand control of its account to a contract. That contract can then move everything in the account until the delegation is removed. Paste an address to see whether it has one, and where. This is how <a href="hacks/binance-2026.html">one of Binance's hot wallets was emptied</a>.</p>
+  <form id="dform" novalidate>
+    <label class="lbl" for="daddr">Wallet address</label>
+    <input type="text" id="daddr" placeholder="0x…" autocomplete="off" spellcheck="false" autocapitalize="off">
+    <p class="hint">Only a public address is needed. This page never connects to your wallet or asks for a key or signature. The address is sent to public nodes (PublicNode, and dRPC as a backup) to read its code.</p>
+    <div class="go"><button class="btn" id="drun" type="submit">Check address</button><span id="dstatus" class="status" role="status" aria-live="polite"></span></div>
+  </form>
+  <div id="dresult"></div>
+  <div class="cols" style="margin-top:36px">
+    <div><h3>If your key may have leaked</h3><p>Removing the delegation won't help, because whoever has the key can sign a new one. Don't send gas to that account. Move what you can to a new wallet with a new recovery phrase.</p></div>
+    <div><h3>What this does not cover</h3><p>Only the networks listed in the result are checked. Token approvals and signed permits are separate, and removing a delegation does not cancel them. A website that asks you to sign something to remove a delegation is probably a scam, according to <a href="https://ethereum.org/guides/how-to-check-and-remove-eip-7702-delegation/">ethereum.org's guide</a>.</p></div>
   </div>
 </section>
 

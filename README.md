@@ -30,6 +30,12 @@ in `incidents/`; to add a post, edit `incidents/writing.json`. There is no explo
 [What is happening with the quantum threat to blockchains](pages/quantum.md): what is confirmed, what is
 only reported, where each chain stands and what a reviewer should check. Updated 30 December 2026.
 
+## EIP-7702 check
+
+[Paste a wallet address](https://sagar133.github.io/threatscope/#delegation) to see whether it delegates its code to a contract,
+on 12 networks. For each delegation it shows the type-4 transaction that removes it, as a Foundry command to run in your own
+terminal. The page never connects to a wallet or asks for a key or signature.
+
 ## The scanner
 
 **[Try it in your browser](https://sagar133.github.io/threatscope/#audit)** — paste a contract, a GitHub URL

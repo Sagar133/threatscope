@@ -1,11 +1,12 @@
 import vulnerable from "../test/fixtures/vulnerable/Vulnerable.sol";
 import rewardToken from "./examples/RewardToken.sol";
+import "./delegation-ui.mjs";
 
 const $ = (id) => document.getElementById(id);
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // ---------- tabs (hash-addressable) ----------
-const TABS = ["hacks", "audit", "examples", "how"];
+const TABS = ["hacks", "audit", "delegation", "examples", "how"];
 function showTab(name, focus) {
   if (!TABS.includes(name)) name = "hacks";
   for (const t of TABS) {
