@@ -42,7 +42,13 @@ const checks = [
   ["binance revocation mined", () => mined(tx.revoke), "26301896:1"],
   ["binance USDT swept", () => sent(tx.sweep, "0xdac17f958d2ee523a2206206994597c13d831ec7", "0x5227f603c1ee34ce3c06efe6477003bdfccb2f8c", 6), "1615409498.97"],
   ["binance ETH before", () => ethBal(BIN, 26300752), "167445.44"],
-  ["binance ETH after", () => ethBal(BIN, 26300778), "1.00"],
+  ["binance ETH before sweep", () => ethBal(BIN, 26300769), "167465.25"],
+  ["binance ETH after sweep", () => ethBal(BIN, 26300770), "1.00"],
+  ["binance USDT after sweep", () => tokenBal("0xdac17f958d2ee523a2206206994597c13d831ec7", BIN, 26300770, 6), "0.00"],
+  ["binance matched authorization", async () => String((await rpc("eth_getTransactionByHash", [tx.delegate])).authorizationList.findIndex((x) => Number(x.nonce) === 18914809) + 1), "16"],
+  ["binance second sweep", () => sweep("0x31c4c9fe287d54fb9d3b79980477a8c793a11f774b98d0a9a92de1dad888a91d"), "23:3917639.77"],
+  ["binance third sweep", () => sweep("0x55ba4dabc41b468e580751373ad31acdee6f5ba398682df2c93e5a8340870556"), "14:200397771.82"],
+  ["binance fourth sweep", () => sweep("0x4a4aed833556814c16fe176fc8abc70ce124eadc73da3bcdf42a67ef44f9ad6b"), "122:0.00"],
   ["bybit slot 0 before", async () => (await rpc("eth_getStorageAt", [SAFE, "0x0", hex(21895237)])).slice(-40), "34cfac646f301356faa8b21e94227e3583fe3f5f"],
   ["bybit slot 0 after", async () => (await rpc("eth_getStorageAt", [SAFE, "0x0", hex(21895238)])).slice(-40), "bdd077f651ebe7f7b3ce16fe5f2b025be2969516"],
   ["bybit ETH before", () => ethBal(SAFE, 21895250), "401346.77"],
@@ -56,6 +62,12 @@ const checks = [
   ["nomad confirmAt(0)", async () => String(Number(await call(REPLICA, "0x71bfb7b8" + pad("0"), 15259100))), "1"],
   ["nomad WBTC released", () => sent("0xa5fe9d044e4f3e5aa5bc4c0709333cd2190cba0f4e7f16bcf73f49f83e4a5460", "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0xa8c83b1b30291a3a1a118058b5445cc83041cd9d", 8), "100.00"],
 ];
+// Distinct tokens sent from the Binance wallet, and the USDT among them.
+async function sweep(h) {
+  const out = (await rpc("eth_getTransactionReceipt", [h])).logs.filter((l) => l.topics[0].startsWith("0xddf252ad") && l.topics[1]?.endsWith(BIN.slice(2)));
+  const usdt = out.filter((l) => l.address === "0xdac17f958d2ee523a2206206994597c13d831ec7").reduce((s, l) => s + BigInt(l.data), 0n);
+  return `${new Set(out.map((l) => l.address)).size}:${units("0x" + usdt.toString(16), 6)}`;
+}
 let bad = 0;
 const queue = [...checks];
 await Promise.all(Array.from({ length: 4 }, async () => {
